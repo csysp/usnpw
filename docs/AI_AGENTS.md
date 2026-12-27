@@ -79,7 +79,7 @@ A failed call returns `{"error": {"code": "...", "message": "..."}}`.
 
 ## What is not protected
 
-> **Note:** know these limits before you connect an agent.
+The server cannot help in these cases:
 
 - **An agent with its own access.** One that can also read your clipboard or files, for example through a shell tool, can read a delivered password. The server asks agents not to, but cannot stop them.
 - **The clipboard.** While a password is on it, any program running as you can read it.

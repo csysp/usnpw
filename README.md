@@ -10,7 +10,7 @@ usnpw is a private, offline command that creates **usernames** and **passwords**
 
 ## Documentation
 
-The pages in `docs/` explain how to use the command and how it works. This file is the way in.
+Start with setup, then read what you need.
 
 - **Start:** [setup](docs/SETUP.md)
 - **Use:** [advanced usage](docs/ADVANCED_USAGE.md), [JSON output](docs/JSON_OUTPUT.md), [encrypted export](docs/ENCRYPTED_EXPORT.md), [AI agents](docs/AI_AGENTS.md)
@@ -108,7 +108,7 @@ Learn more: [AI agents](docs/AI_AGENTS.md)
 
 ## What is not protected
 
-> **Note:** know these limits before you rely on usnpw.
+usnpw cannot help in these cases:
 
 - **A computer that has been taken over.** Malware, a keylogger or a memory scraper can read what usnpw makes.
 - **The terminal.** A printed password stays in the scrollback, and in any log of the session.
