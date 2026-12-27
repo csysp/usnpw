@@ -1,0 +1,32 @@
+# Dependabot opens these pull requests. A person reviews and merges them.
+version: 2
+updates:
+  # Moves the pinned commit and the version in the comment behind it.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Also what our dependencies depend on. By default only the crates named in a Cargo.toml are updated.
+    allow:
+      - dependency-type: "all"
+    groups:
+      # Slint's crates only work together at the same version. A crate joins the first group it matches, so this
+      # one stays above the other.
+      slint:
+        patterns:
+          - "slint*"
+          - "i-slint-*"
+      crates:
+        update-types:
+          - "minor"
+          - "patch"

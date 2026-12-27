@@ -23,6 +23,8 @@ Each new Rust dependency needs:
 
 > **Note:** nothing that opens a network connection is accepted.
 
+Dependabot opens weekly pull requests that update the crates and GitHub Actions, and a weekly run of `cargo deny` reports new advisories; a person reviews and merges every update. The tools that the workflows install at a fixed version, such as `cargo-deny`, are updated by hand.
+
 ## Development workflow
 
 1. Create a focused branch.
