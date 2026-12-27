@@ -32,7 +32,7 @@ Progress: [███░░░░░░░] 33%
 ### Decisions
 
 - [Phase 2]: Rust core and Slint approved by the owner
-- [Phase 3]: Agents never receive a secret; awaiting owner confirmation
+- [Phase 3]: Agents never receive a secret, with no opt-out (owner decision)
 - [Phase 2]: Python stays as the reference until the Rust CLI replaces it
 
 ### Pending Todos
@@ -42,7 +42,6 @@ None yet.
 ### Blockers/Concerns
 
 - [Phase 1]: macOS and Windows need a CI run to confirm, for Python binaries and Rust tests
-- [Phase 3]: Owner to decide how agents receive secrets
 - [Phase 6]: macOS notarization and Windows signing need paid certificates
 
 ## Session Continuity

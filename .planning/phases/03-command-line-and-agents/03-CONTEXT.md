@@ -7,7 +7,7 @@ Rust `usnpw` command with every existing Python command and flag, new generation
 </domain>
 
 <decisions>
-- Agents never receive a generated secret. The person starting the server picks the clipboard (default) or a private folder; no tool argument can change it. The owner has not confirmed this; it is the recommended default and can be loosened later.
+- Agents never receive a generated secret. The person starting the server picks the clipboard (default) or a private folder; no tool argument can change it. Confirmed by the owner on 2026-12-27: there is no option to reveal one.
 - Agents cannot request a secret below 75 bits. Otherwise injected text could ask for a one-character password.
 - The protocol layer is written here, without the official SDK, because the SDK brings an async runtime and networking code. It serves 2026-07-28 and, through the `initialize` handshake, 2025-11-25 and earlier.
 - The server clears the clipboard and exits when its input closes, as the specification asks.
