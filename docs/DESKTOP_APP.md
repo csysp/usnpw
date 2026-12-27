@@ -6,7 +6,7 @@ The desktop app is a window that generates everything the `usnpw` command can, w
 cargo run --release -p usnpw-app
 ```
 
-> **Note:** building it needs Rust 1.95 or newer. On Linux with X11 it also needs `libxkbcommon-x11`, which most desktops already have.
+> **Note:** building it needs Rust 1.95 or newer. On Linux it also needs the fontconfig development files, such as `libfontconfig-dev` on Debian and Ubuntu. To run on X11 it needs `libxkbcommon-x11`, which most desktops already have.
 
 ## Tabs
 

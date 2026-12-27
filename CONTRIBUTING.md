@@ -41,6 +41,8 @@ Each new Rust dependency needs:
    cargo test --workspace
    ```
 
+   On Linux the desktop app needs the fontconfig development files, such as `libfontconfig-dev`.
+
 5. If Python generation behaviour changes, run this and commit the result:
 
    ```bash

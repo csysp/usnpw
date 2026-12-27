@@ -48,6 +48,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install what the desktop app needs (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libfontconfig-dev libxkbcommon-x11-0
+
       # The runner's rustup installs the version pinned in rust-toolchain.toml.
       - name: Check formatting
         run: cargo fmt --all --check
@@ -62,8 +68,6 @@ jobs:
       - name: Test on a desktop (Linux)
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes libxkbcommon-x11-0
           xvfb-run -a cargo test -p usnpw-cli --locked --test clipboard -- --ignored --test-threads=1
           xvfb-run -a cargo test -p usnpw-app --locked --test desktop -- --ignored --test-threads=1
 

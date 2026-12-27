@@ -6,10 +6,10 @@ Fix the defects in the Python tool so it is a trustworthy reference, move genera
 
 ## Phases
 
-- [ ] **Phase 1: Fix the reference** - Repair the verified defects in the Python tool
+- [x] **Phase 1: Fix the reference** - Repair the verified defects in the Python tool
 - [x] **Phase 2: Shared core** - One generation library, checked against the Python reference
 - [x] **Phase 3: Command line and agents** - The CLI on the new core, AI tool use, and new generation features
-- [ ] **Phase 4: Encrypted export** - Passphrase-encrypted files that work on every system
+- [x] **Phase 4: Encrypted export** - Passphrase-encrypted files that work on every system
 - [ ] **Phase 5: Desktop app** - A GUI on the same core
 - [ ] **Phase 6: Signed releases** - CLI and GUI packages for all three systems
 
@@ -103,9 +103,9 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Fix the reference | 4/4 | In progress | - |
+| 1. Fix the reference | 4/4 | Complete | 2026-12-27 |
 | 2. Shared core | 1/1 | Complete | 2026-12-27 |
 | 3. Command line and agents | 3/3 | Complete | 2026-12-27 |
-| 4. Encrypted export | 1/1 | In progress | - |
+| 4. Encrypted export | 1/1 | Complete | 2026-12-27 |
 | 5. Desktop app | 2/2 | In progress | - |
 | 6. Signed releases | 0/TBD | Not started | - |
