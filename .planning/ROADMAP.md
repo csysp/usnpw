@@ -82,7 +82,11 @@ Plans:
   1. User can generate, reveal, copy and export on Windows, macOS and Linux
   2. The clipboard clears on time, including when the app closes first
   3. Every control is reachable by keyboard and announced by a screen reader
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [x] 05-01: Shared clipboard and helper process
+- [x] 05-02: The desktop app
 **UI hint**: yes
 
 ### Phase 6: Signed releases
@@ -103,5 +107,5 @@ Plans:
 | 2. Shared core | 1/1 | Complete | 2026-12-27 |
 | 3. Command line and agents | 3/3 | Complete | 2026-12-27 |
 | 4. Encrypted export | 1/1 | In progress | - |
-| 5. Desktop app | 0/TBD | Not started | - |
+| 5. Desktop app | 2/2 | In progress | - |
 | 6. Signed releases | 0/TBD | Not started | - |

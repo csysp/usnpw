@@ -5,7 +5,6 @@
 //! chose where when starting the server.
 
 use crate::args::McpArgs;
-use crate::clipboard::TimedClipboard;
 use crate::failure::Failure;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -15,10 +14,12 @@ use std::fs::OpenOptions;
 use std::io::{self, BufRead, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
+use usnpw_clipboard::TimedClipboard;
 use usnpw_core::{
     DEFAULT_PASSPHRASE_WORDS, DEFAULT_SYMBOLS, Encoding, Format, PLATFORMS, PasswordRequest, Platform, Secret,
     UsernameRequest, WEAK_ENTROPY_BITS, generate_passwords, generate_usernames,
 };
+use zeroize::Zeroizing;
 
 const MODERN: &str = "2026-07-28";
 /// Handshake revisions, newest first.
@@ -50,7 +51,8 @@ enum Delivery {
 impl Delivery {
     fn new(args: &McpArgs) -> Result<Self, Failure> {
         let Some(folder) = &args.secret_dir else {
-            let clipboard = TimedClipboard::start(Duration::from_secs(args.clear_after))?;
+            let clipboard = TimedClipboard::new(Duration::from_secs(args.clear_after));
+            clipboard.clear_on_signals()?;
             return Ok(Self::Clipboard { clipboard, clear_after: args.clear_after });
         };
         let failed = |error: io::Error| {
@@ -68,7 +70,7 @@ impl Delivery {
     fn deliver(&self, username: Option<&str>, secret: Secret) -> Result<Value, Failure> {
         match self {
             Self::Clipboard { clipboard, clear_after } => {
-                clipboard.copy(secret)?;
+                clipboard.copy(Zeroizing::new(secret.expose().to_owned()))?;
                 Ok(json!({ "to": "clipboard", "clears_after_seconds": clear_after }))
             }
             Self::Folder(folder) => {

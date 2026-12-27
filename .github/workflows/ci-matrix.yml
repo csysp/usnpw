@@ -58,14 +58,22 @@ jobs:
       - name: Test
         run: cargo test --workspace --locked
 
-      # These overwrite the clipboard, so they are skipped unless asked for.
-      - name: Test the clipboard (Linux)
+      # These overwrite the clipboard and open a window, so they are skipped unless asked for.
+      - name: Test on a desktop (Linux)
         if: runner.os == 'Linux'
-        run: xvfb-run -a cargo test -p usnpw-cli --locked --test clipboard -- --ignored --test-threads=1
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libxkbcommon-x11-0
+          xvfb-run -a cargo test -p usnpw-cli --locked --test clipboard -- --ignored --test-threads=1
+          xvfb-run -a cargo test -p usnpw-app --locked --test desktop -- --ignored --test-threads=1
 
       - name: Test the clipboard
         if: runner.os != 'Linux'
         run: cargo test -p usnpw-cli --locked --test clipboard -- --ignored --test-threads=1
+
+      - name: Test the desktop app
+        if: runner.os != 'Linux'
+        run: cargo test -p usnpw-app --locked --test desktop -- --ignored --test-threads=1
 
   binaries:
     name: Binaries (${{ matrix.os }})

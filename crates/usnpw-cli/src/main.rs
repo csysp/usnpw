@@ -1,7 +1,6 @@
 //! The `usnpw` command.
 
 mod args;
-mod clipboard;
 mod export;
 mod failure;
 mod mcp;
@@ -9,17 +8,18 @@ mod output;
 
 use args::{Cli, Command, Copy, Export, FormatName, PairArgs, PassphraseArgs, PasswordArgs, UsernameArgs};
 use clap::{CommandFactory, Parser};
-use clipboard::TimedClipboard;
 use export::emit;
 use failure::Failure;
 use output::{Document, Item, SCHEMA_VERSION, bits_text, print_failure, weak_warnings, write_json};
 use std::io::{self, Write};
 use std::process::ExitCode;
 use std::time::Duration;
+use usnpw_clipboard::TimedClipboard;
 use usnpw_core::{
     DEFAULT_SYMBOLS, Encoding, Format, Hash, LOOKALIKES, PasswordRequest, PasswordResult, UsernameRecord,
     UsernameRequest, WordCount, generate_passwords, generate_usernames,
 };
+use zeroize::Zeroizing;
 
 fn main() -> ExitCode {
     let cli = Cli::parse_from(args::expand(std::env::args_os().collect()));
@@ -166,8 +166,9 @@ fn copy_and_wait(
     report: impl FnOnce() -> Result<(), Failure>,
 ) -> Result<(), Failure> {
     let clear_after = Duration::from_secs(copy.clear_after);
-    let clipboard = TimedClipboard::start(clear_after)?;
-    clipboard.copy(result.secrets[0].clone())?;
+    let clipboard = TimedClipboard::new(clear_after);
+    clipboard.clear_on_signals()?;
+    clipboard.copy(Zeroizing::new(result.secrets[0].expose().to_owned()))?;
     report()?;
     let _ = writeln!(
         io::stderr(),

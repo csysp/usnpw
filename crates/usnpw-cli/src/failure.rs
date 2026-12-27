@@ -32,6 +32,12 @@ impl From<std::io::Error> for Failure {
     }
 }
 
+impl From<usnpw_clipboard::Error> for Failure {
+    fn from(error: usnpw_clipboard::Error) -> Self {
+        Self::environment("clipboard_unavailable", error.to_string())
+    }
+}
+
 impl fmt::Display for Failure {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}: {}", self.code, self.message)

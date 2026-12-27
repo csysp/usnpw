@@ -55,10 +55,10 @@
 
 ### Desktop app
 
-- [ ] **GUI-01**: User can do everything the CLI generates from a desktop window on all three systems
-- [ ] **GUI-02**: Results are masked until revealed, and the clipboard clears on a timer
-- [ ] **GUI-03**: One action clears results, clipboard and form fields
-- [ ] **GUI-04**: The app is usable by keyboard and by screen reader
+- [x] **GUI-01**: User can do everything the CLI generates from a desktop window on all three systems
+- [x] **GUI-02**: Results are masked until revealed, and the clipboard clears on a timer
+- [x] **GUI-03**: One action clears results, clipboard and form fields
+- [x] **GUI-04**: The app is usable by keyboard and by screen reader
 
 ### Release
 
@@ -116,10 +116,10 @@
 | ENC-02 | Phase 4 | Complete |
 | ENC-03 | Phase 4 | Complete |
 | ENC-04 | Phase 4 | Complete |
-| GUI-01 | Phase 5 | Pending |
-| GUI-02 | Phase 5 | Pending |
-| GUI-03 | Phase 5 | Pending |
-| GUI-04 | Phase 5 | Pending |
+| GUI-01 | Phase 5 | Complete |
+| GUI-02 | Phase 5 | Complete |
+| GUI-03 | Phase 5 | Complete |
+| GUI-04 | Phase 5 | Complete |
 | REL-01 | Phase 6 | Pending |
 | REL-02 | Phase 6 | Pending |
 | REL-03 | Phase 6 | Pending |

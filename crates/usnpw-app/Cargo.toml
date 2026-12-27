@@ -1,0 +1,42 @@
+[package]
+name = "usnpw-app"
+description = "USnPw desktop app"
+version.workspace = true
+edition.workspace = true
+# Slint needs a newer compiler than the rest of the workspace.
+rust-version = "1.95"
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+rfd = "0.18"
+slint = { version = "1.19", default-features = false, features = [
+    "accessibility",
+    "backend-winit",
+    "compat-1-18",
+    "renderer-software",
+    "std",
+] }
+usnpw-clipboard = { path = "../usnpw-clipboard" }
+usnpw-core = { path = "../usnpw-core" }
+usnpw-export = { path = "../usnpw-export" }
+zeroize = "1.9"
+
+[build-dependencies]
+slint-build = "1.19"
+
+[dev-dependencies]
+arboard = { version = "3.7", default-features = false }
+# Slint's own test support. It has no stable API, so its version is exact.
+i-slint-backend-testing = "=1.19.1"
+tempfile = "3.27"
+
+[lints.rust]
+# Slint's generated code needs unsafe and allows it for itself. "forbid" would not let it.
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+panic = "warn"

@@ -1,0 +1,400 @@
+import { Button, CheckBox, ComboBox, GroupBox, LineEdit, ListView, Palette, ScrollView, SpinBox, TabWidget } from "std-widgets.slint";
+
+export struct Row {
+    // "Username", "Password" or "Passphrase".
+    label: string,
+    // Tells rows apart in button names. Empty when there is only one.
+    number: string,
+    // Dots while a secret is hidden: the real text is not in the window until shown.
+    text: string,
+    secret: bool,
+    shown: bool,
+}
+
+// Everything the user can fill in. Defaults are set in `reset` in main.rs.
+export global Form {
+    in-out property <int> tab;
+
+    in property <[string]> platforms;
+    in-out property <int> login-platform;
+    in-out property <int> login-length;
+    in-out property <bool> login-symbols;
+    in-out property <bool> login-every-class;
+    in-out property <bool> login-no-lookalikes;
+
+    in property <[string]> formats;
+    // 0 characters, 1 token, 2 hash, 3 UUID, 4 mnemonic.
+    in property <[int]> format-kinds;
+    out property <int> kind: format-kinds[format];
+    in property <[string]> encodings;
+    in-out property <int> format;
+    in-out property <int> password-count;
+    in-out property <int> password-length;
+    in-out property <string> symbols;
+    in-out property <string> charset;
+    in-out property <bool> every-class;
+    in-out property <bool> no-lookalikes;
+    in-out property <int> token-bytes;
+    in-out property <int> hash-encoding;
+    in-out property <int> mnemonic-words;
+    in-out property <string> mnemonic-separator;
+    in-out property <int> group-size;
+    in-out property <string> group-separator;
+    in-out property <string> group-pad;
+
+    in-out property <int> passphrase-count;
+    in-out property <int> passphrase-words;
+    in-out property <string> passphrase-separator;
+
+    in-out property <int> username-platform;
+    in-out property <int> username-count;
+    in-out property <int> min-length;
+    in-out property <int> max-length;
+    in-out property <string> not-starting;
+    in-out property <string> not-containing;
+    in-out property <bool> leading-digit;
+    in-out property <bool> reuse-words;
+    in-out property <int> history;
+    in-out property <int> vocabulary;
+    in-out property <int> pattern-share;
+    in-out property <int> initials-weight;
+
+    in-out property <string> open-path;
+    in-out property <string> open-passphrase;
+
+    in-out property <bool> saving;
+    in-out property <string> save-path;
+    in-out property <string> save-passphrase;
+    in-out property <string> save-repeat;
+}
+
+component Field inherits HorizontalLayout {
+    in property <string> label;
+    spacing: 12px;
+    alignment: stretch;
+    // Share a row equally, whatever the control inside would prefer.
+    preferred-width: 0px;
+    horizontal-stretch: 1;
+    // Each control carries the same words as its accessible name, so this is not announced twice.
+    Text {
+        text: root.label;
+        width: 130px;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+
+    @children
+}
+
+component Number inherits Field {
+    in property <int> minimum: 1;
+    in property <int> maximum;
+    in-out property <int> value;
+    SpinBox {
+        accessible-label: root.label;
+        minimum: root.minimum;
+        maximum: root.maximum;
+        value <=> root.value;
+    }
+}
+
+component Choice inherits Field {
+    in property <[string]> choices;
+    in-out property <int> index;
+    ComboBox {
+        accessible-label: root.label;
+        model: root.choices;
+        current-index <=> root.index;
+    }
+}
+
+component Entry inherits Field {
+    in property <string> hint;
+    in property <bool> hidden;
+    in-out property <string> value;
+    LineEdit {
+        accessible-label: root.label;
+        placeholder-text: root.hint;
+        input-type: root.hidden ? InputType.password : InputType.text;
+        text <=> root.value;
+    }
+}
+
+component Pair inherits HorizontalLayout {
+    spacing: 28px;
+    @children
+}
+
+component Page inherits ScrollView {
+    in property <string> about;
+    // Fill the width, and scroll only when the window is short.
+    content-width: self.visible-width;
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+        alignment: start;
+        Text {
+            text: root.about;
+            wrap: word-wrap;
+            color: Palette.foreground;
+            opacity: 75%;
+        }
+
+        @children
+    }
+}
+
+export component App inherits Window {
+    title: "USnPw";
+    preferred-width: 780px;
+    preferred-height: 720px;
+    min-width: 740px;
+    min-height: 600px;
+
+    in property <[Row]> rows;
+    in property <string> status;
+    in property <bool> failed;
+    in property <bool> busy;
+
+    callback generate();
+    callback open-file();
+    callback toggle(int);
+    callback copy(int);
+    callback begin-save();
+    callback save();
+    callback browse-save();
+    callback browse-open();
+    callback clear-everything();
+    callback job-done();
+
+    forward-focus: keys;
+
+    keys := FocusScope {
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            if (event.modifiers.control && event.text == "l") {
+                root.clear-everything();
+                return accept;
+            }
+            if (event.modifiers.control && event.text == "g" && !root.busy && Form.tab != 4) {
+                root.generate();
+                return accept;
+            }
+            return reject;
+        }
+
+        VerticalLayout {
+            padding: 16px;
+            spacing: 12px;
+
+            TabWidget {
+                current-index <=> Form.tab;
+                vertical-stretch: 0;
+                // Shrinks and scrolls in a small window.
+                min-height: 150px;
+                preferred-height: 345px;
+
+                Tab {
+                    title: "Login";
+                    Page {
+                        about: "A username and password that follow one site's rules.";
+                        Pair {
+                            Choice { label: "Site"; choices: Form.platforms; index <=> Form.login-platform; }
+                            Number { label: "Password length"; maximum: 4096; value <=> Form.login-length; }
+                        }
+                        CheckBox { text: "Use symbols"; checked <=> Form.login-symbols; }
+                        CheckBox { text: "Include every kind of character"; checked <=> Form.login-every-class; }
+                        CheckBox { text: "Leave out look-alikes (0 O o 1 l I)"; checked <=> Form.login-no-lookalikes; }
+                    }
+                }
+
+                Tab {
+                    title: "Password";
+                    Page {
+                        about: "Passwords, tokens, UUIDs and recovery phrases.";
+                        Pair {
+                            Choice { label: "Format"; choices: Form.formats; index <=> Form.format; }
+                            Number { label: "How many"; maximum: 10000; value <=> Form.password-count; }
+                        }
+                        if Form.kind == 0: VerticalLayout {
+                            spacing: 10px;
+                            Pair {
+                                Number { label: "Length"; maximum: 4096; value <=> Form.password-length; }
+                                Entry { label: "Symbols"; hint: "None"; value <=> Form.symbols; }
+                            }
+                            Entry { label: "Only these"; hint: "Optional: replaces letters, digits and symbols"; value <=> Form.charset; }
+                            CheckBox { text: "Include every kind of character"; checked <=> Form.every-class; }
+                            CheckBox { text: "Leave out look-alikes (0 O o 1 l I |)"; checked <=> Form.no-lookalikes; }
+                        }
+                        if Form.kind == 1 || Form.kind == 2: Pair {
+                            Number { label: "Random bytes"; maximum: 4096; value <=> Form.token-bytes; }
+                            if Form.kind == 2: Choice { label: "Shown as"; choices: Form.encodings; index <=> Form.hash-encoding; }
+                        }
+                        if Form.kind == 4: Pair {
+                            Choice { label: "Words"; choices: ["12", "18", "24"]; index <=> Form.mnemonic-words; }
+                            Entry { label: "Separator"; value <=> Form.mnemonic-separator; }
+                        }
+                        if Form.kind < 3: VerticalLayout {
+                            spacing: 10px;
+                            Pair {
+                                Number { label: "Group size"; minimum: 0; maximum: 4096; value <=> Form.group-size; }
+                                Entry { label: "Group separator"; value <=> Form.group-separator; }
+                            }
+                            Entry { label: "Fill last group"; hint: "Optional: one character"; value <=> Form.group-pad; }
+                        }
+                    }
+                }
+
+                Tab {
+                    title: "Passphrase";
+                    Page {
+                        about: "Random words that are easier to type and remember. Each word adds 11 bits.";
+                        Pair {
+                            Number { label: "Words"; maximum: 100; value <=> Form.passphrase-words; }
+                            Number { label: "How many"; maximum: 10000; value <=> Form.passphrase-count; }
+                        }
+                        Entry { label: "Separator"; value <=> Form.passphrase-separator; }
+                    }
+                }
+
+                Tab {
+                    title: "Usernames";
+                    Page {
+                        about: "Usernames that follow one site's rules. USnPw is offline, so it cannot check whether they are taken.";
+                        Pair {
+                            Choice { label: "Site"; choices: Form.platforms; index <=> Form.username-platform; }
+                            Number { label: "How many"; maximum: 100000; value <=> Form.username-count; }
+                        }
+                        Pair {
+                            Number { label: "Shortest"; maximum: 100; value <=> Form.min-length; }
+                            Number { label: "Longest"; maximum: 100; value <=> Form.max-length; }
+                        }
+                        Pair {
+                            Entry { label: "Never starts with"; hint: "a, the"; value <=> Form.not-starting; }
+                            Entry { label: "Never contains"; hint: "abc, xyz"; value <=> Form.not-containing; }
+                        }
+                        CheckBox { text: "May start with a digit"; checked <=> Form.leading-digit; }
+                        CheckBox { text: "Reuse words, for very large batches"; checked <=> Form.reuse-words; }
+                        Pair {
+                            Number { label: "Vocabulary (1-6)"; maximum: 6; value <=> Form.vocabulary; }
+                            Number { label: "Vary against last"; maximum: 1000; value <=> Form.history; }
+                        }
+                        Pair {
+                            Number { label: "Pattern limit (%)"; minimum: 10; maximum: 80; value <=> Form.pattern-share; }
+                            Number { label: "Initials weight"; minimum: 0; maximum: 100; value <=> Form.initials-weight; }
+                        }
+                    }
+                }
+
+                Tab {
+                    title: "Open file";
+                    Page {
+                        about: "Open an encrypted file saved by USnPw, or any age file locked with a passphrase.";
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Entry { label: "File"; value <=> Form.open-path; }
+                            Button { text: "Browse…"; accessible-label: "Browse for a file to open"; clicked => { root.browse-open(); } }
+                        }
+                        Entry { label: "File passphrase"; hidden: true; value <=> Form.open-passphrase; }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 8px;
+                if Form.tab != 4: Button {
+                    text: "Generate";
+                    primary: true;
+                    enabled: !root.busy;
+                    clicked => { root.generate(); }
+                }
+                if Form.tab == 4: Button {
+                    text: "Open";
+                    primary: true;
+                    enabled: !root.busy;
+                    clicked => { root.open-file(); }
+                }
+                Button {
+                    text: "Save encrypted…";
+                    enabled: !root.busy && root.rows.length > 0 && !Form.saving;
+                    clicked => { root.begin-save(); }
+                }
+                Rectangle { }
+                Button {
+                    text: "Clear everything";
+                    clicked => { root.clear-everything(); }
+                }
+            }
+
+            if Form.saving: GroupBox {
+                title: "Save to an encrypted file";
+                VerticalLayout {
+                    spacing: 10px;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Entry { label: "New file"; value <=> Form.save-path; }
+                        Button { text: "Browse…"; accessible-label: "Browse for a place to save"; clicked => { root.browse-save(); } }
+                    }
+                    Pair {
+                        Entry { label: "New passphrase"; hint: "Blank: make one for me"; hidden: true; value <=> Form.save-passphrase; }
+                        Entry { label: "Repeat it"; hidden: true; value <=> Form.save-repeat; }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+                        Button { text: "Cancel"; enabled: !root.busy; clicked => { Form.saving = false; Form.save-passphrase = ""; Form.save-repeat = ""; } }
+                        Button { text: "Save file"; primary: true; enabled: !root.busy; clicked => { root.save(); } }
+                    }
+                }
+            }
+
+            Text {
+                text: root.status;
+                wrap: word-wrap;
+                color: root.failed ? (Palette.color-scheme == ColorScheme.dark ? #ff9a9a : #a4161a) : Palette.foreground;
+                accessible-role: text;
+                accessible-label: self.text;
+                accessible-live-region: root.failed ? assertive : polite;
+            }
+
+            ListView {
+                vertical-stretch: 1;
+                min-height: 90px;
+                for row[index] in root.rows: HorizontalLayout {
+                    property <string> name: row.label + (row.number == "" ? "" : " " + row.number);
+                    padding: 4px;
+                    padding-right: 16px;
+                    spacing: 8px;
+                    Text {
+                        text: name;
+                        width: 120px;
+                        vertical-alignment: center;
+                        opacity: 75%;
+                        overflow: elide;
+                        accessible-role: none;
+                    }
+                    Text {
+                        text: row.text;
+                        horizontal-stretch: 1;
+                        vertical-alignment: center;
+                        font-family: "monospace";
+                        // Long secrets wrap when shown, so that all of one can be read.
+                        wrap: char-wrap;
+                        accessible-role: text;
+                        accessible-label: name + ": " + (row.secret && !row.shown ? "hidden" : row.text);
+                    }
+                    if row.secret: Button {
+                        text: row.shown ? "Hide" : "Show";
+                        accessible-label: (row.shown ? "Hide " : "Show ") + name;
+                        clicked => { root.toggle(index); }
+                    }
+                    Button {
+                        text: "Copy";
+                        accessible-label: "Copy " + name;
+                        clicked => { root.copy(index); }
+                    }
+                }
+            }
+        }
+    }
+}

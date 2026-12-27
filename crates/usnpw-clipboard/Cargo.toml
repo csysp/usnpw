@@ -1,0 +1,17 @@
+[package]
+name = "usnpw-clipboard"
+description = "Clipboard copies that clear themselves, for USnPw"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
+ctrlc = { version = "3.5", features = ["termination"] }
+zeroize = "1.9"
+
+[lints]
+workspace = true
