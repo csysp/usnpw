@@ -63,7 +63,7 @@ fn python_password_flags_still_work() {
     assert_eq!(stdout(&["pw", "-n", "3"]).lines().count(), 3);
     assert_eq!(stdout(&["PASS", "--cou", "2"]).lines().count(), 2, "shortened flags");
     assert!(line(&["--charset", "ab", "-l", "90"]).chars().all(|ch| "ab".contains(ch)));
-    assert!(line(&["--symbols", "-_", "-l", "300"]).contains('-'));
+    assert!(line(&["--symbols", "-_", "-l", "4000"]).contains('-'));
     assert!(line(&["--no-symbols", "-l", "300"]).chars().all(|ch| ch.is_ascii_alphanumeric()));
     assert_eq!(line(&["--max-entropy", "--group", "4"]).len(), 86);
     assert_eq!(line(&["--format", "hex", "--bits", "128"]).len(), 32);
