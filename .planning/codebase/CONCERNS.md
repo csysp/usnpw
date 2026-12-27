@@ -23,13 +23,15 @@
 | FIX-04 | Low | Length and bytes have no upper limit, although count does. | `password_service.py` |
 | FIX-05 | Low | `--group` is silently ignored for passwords. | `password_service.py` |
 | FIX-07 | Medium | README and release docs describe Linux and macOS downloads that CI has not built since `1a96fea`. | `.github/workflows/` |
+| FIX-08 | Medium | 36% to 45% of single usernames are cut mid-word at the length limit and 42% to 50% are exactly 16 characters (generic, reddit, github). Measured after FIX-01. | `username_generation.normalize_for_platform` |
+
+**Status, 2026-12-27:** FIX-01 to FIX-06 are fixed. FIX-07 is changed but unconfirmed on macOS and Windows. FIX-08 is open.
 
 ## Other findings
 
 - 8.4% of default passwords lack one of the four character classes, so some sites will reject them (GEN-01).
 - `--show-meta` shows a pattern score labelled as entropy. Entropy belongs to the generator, not to one output (CORE-05).
 - `crock32check` pads bits on the right, so its check symbol differs from Crockford's integer-based definition. Other tools will not validate it. Decide in Phase 2 whether to match the published definition.
-- `THREAT_MODEL.md` claims memory is cleared on exit. The program does nothing to clear it.
 - GitHub Actions are pinned by tag, not commit, and the release job has write access.
 - The GPG public key ships beside the files it verifies, so it does not protect against a compromised release (REL-04).
 - Usernames are unique within one run only. The tool keeps no history, by design.

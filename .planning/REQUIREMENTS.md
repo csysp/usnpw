@@ -7,13 +7,14 @@
 
 ### Correctness of the existing tool
 
-- [ ] **FIX-01**: Usernames carry no segment or layout that only USnPw's tagging step produces
-- [ ] **FIX-02**: `--format bip39` works from source and from packaged binaries with no manual file placement
-- [ ] **FIX-03**: The wordlist loader rejects symlinks, as its documentation claims
-- [ ] **FIX-04**: Oversized length and byte requests are refused before generation starts
-- [ ] **FIX-05**: `--group` applies to passwords instead of being silently ignored
-- [ ] **FIX-06**: The user is warned on stderr when settings give a weak secret, including a hash of too few random bytes
+- [x] **FIX-01**: Usernames carry no segment or layout that only USnPw's tagging step produces
+- [x] **FIX-02**: `--format bip39` works from source and from packaged binaries with no manual file placement
+- [x] **FIX-03**: The wordlist loader rejects symlinks, as its documentation claims
+- [x] **FIX-04**: Oversized length and byte requests are refused before generation starts
+- [x] **FIX-05**: `--group` applies to passwords instead of being silently ignored
+- [x] **FIX-06**: The user is warned on stderr when settings give a weak secret, including a hash of too few random bytes
 - [ ] **FIX-07**: CI builds and smoke-tests the CLI on Windows, macOS and Linux
+- [ ] **FIX-08**: Usernames are never cut mid-word and do not cluster at the maximum length
 
 ### Core
 
@@ -85,13 +86,14 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FIX-01 | Phase 1 | Pending |
-| FIX-02 | Phase 1 | Pending |
-| FIX-03 | Phase 1 | Pending |
-| FIX-04 | Phase 1 | Pending |
-| FIX-05 | Phase 1 | Pending |
-| FIX-06 | Phase 1 | Pending |
-| FIX-07 | Phase 1 | Pending |
+| FIX-01 | Phase 1 | Complete |
+| FIX-02 | Phase 1 | Complete |
+| FIX-03 | Phase 1 | Complete |
+| FIX-04 | Phase 1 | Complete |
+| FIX-05 | Phase 1 | Complete |
+| FIX-06 | Phase 1 | Complete |
+| FIX-07 | Phase 1 | In Progress |
+| FIX-08 | Phase 1 | Pending |
 | CORE-01 | Phase 2 | Pending |
 | CORE-02 | Phase 2 | Pending |
 | CORE-03 | Phase 2 | Pending |
@@ -124,8 +126,8 @@
 | REL-04 | Phase 6 | Pending |
 
 **Coverage:**
-- v1 requirements: 37 total
-- Mapped to phases: 37
+- v1 requirements: 38 total
+- Mapped to phases: 38
 - Unmapped: 0
 
 ---

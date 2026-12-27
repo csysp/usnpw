@@ -18,18 +18,20 @@ Fix the defects in the Python tool so it is a trustworthy reference, move genera
 ### Phase 1: Fix the reference
 **Goal**: The existing Python tool does what its documentation says
 **Depends on**: Nothing (first phase)
-**Requirements**: [FIX-01, FIX-02, FIX-03, FIX-04, FIX-05, FIX-06, FIX-07]
+**Requirements**: [FIX-01, FIX-02, FIX-03, FIX-04, FIX-05, FIX-06, FIX-07, FIX-08]
 **Success Criteria** (what must be TRUE):
   1. Single usernames contain a lone-character segment no more often than the untagged schemes do (about 5%, down from 100%)
   2. `usnpw --format bip39` prints a valid mnemonic from source and from a packaged binary
   3. A symlinked wordlist, a two-million-character password and a one-byte hash are refused, refused and warned about
   4. CI builds and smoke-tests binaries on Windows, macOS and Linux
-**Plans**: 3 plans
+  5. No username is cut mid-word
+**Plans**: 4 plans
 
 Plans:
-- [ ] 01-01: Remove the username stream tag
-- [ ] 01-02: Repair password and BIP39 handling
-- [ ] 01-03: Package the wordlist and restore three-system CI
+- [x] 01-01: Remove the username stream tag
+- [x] 01-02: Repair password and BIP39 handling
+- [x] 01-03: Package the wordlist and restore three-system CI
+- [ ] 01-04: Stop cutting usernames off mid-word (not yet planned in detail)
 
 ### Phase 2: Shared core
 **Goal**: One tested library generates everything
@@ -86,7 +88,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Fix the reference | 0/3 | Not started | - |
+| 1. Fix the reference | 3/4 | In progress | - |
 | 2. Shared core | 0/TBD | Not started | - |
 | 3. Command line and agents | 0/TBD | Not started | - |
 | 4. Encrypted export | 0/TBD | Not started | - |
