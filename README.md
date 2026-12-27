@@ -31,6 +31,26 @@ usnpw username -n 200 --profile reddit --allow-token-reuse
 # Check advanced use for detailed runbook
 ```
 
+## New Rust CLI (in development)
+The next version is a single native program that keeps the commands above and adds the ones below. Build it with [Rust](https://rustup.rs): `cargo install --locked --path crates/usnpw-cli`
+
+```bash
+# Username + password that follow one platform's rules
+usnpw pair --profile github --every-class
+
+# Seven-word passphrase
+usnpw passphrase
+
+# Copy a password without showing it; the clipboard clears after 45 seconds
+usnpw --copy
+
+# JSON for scripts (docs/JSON_OUTPUT.md)
+usnpw username -n 5 --json
+
+# Let an AI agent create logins without seeing the passwords (docs/AI_AGENTS.md)
+usnpw mcp
+```
+
 ## Supported Username Profiles (Create git issue to request new profiles)
 `generic`, `reddit`, `x`, `github`, `discord`, `facebook`, `linkedin`, `instagram`, `pinterest`, `snapchat`, `telegram`, `tiktok`, `douyin`, `vk`, `youtube`
 

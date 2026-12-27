@@ -26,25 +26,25 @@
 
 ### Command line
 
-- [ ] **CLI-01**: Existing commands and flags keep working, or fail with a message naming the replacement
-- [ ] **CLI-02**: Every command offers versioned JSON output with a documented schema
-- [ ] **CLI-03**: User can copy a result to the clipboard with a timed clear, without printing it
-- [ ] **CLI-04**: User can print the version and generate shell completions
+- [x] **CLI-01**: Existing commands and flags keep working, or fail with a message naming the replacement
+- [x] **CLI-02**: Every command offers versioned JSON output with a documented schema
+- [x] **CLI-03**: User can copy a result to the clipboard with a timed clear, without printing it
+- [x] **CLI-04**: User can print the version and generate shell completions
 
 ### AI agents
 
-- [ ] **AGT-01**: An agent can call usnpw through a Model Context Protocol server that uses stdio only and opens no socket
-- [ ] **AGT-02**: Tools have typed inputs, schema-valid results and stable error codes
-- [ ] **AGT-03**: Under default settings a generated secret never reaches the agent's transcript, stdout or stderr; no tool argument can change that
-- [ ] **AGT-04**: Count and size limits per call hold whatever the agent asks for
-- [ ] **AGT-05**: The threat model covers prompt injection and transcript retention
+- [x] **AGT-01**: An agent can call usnpw through a Model Context Protocol server that uses stdio only and opens no socket
+- [x] **AGT-02**: Tools have typed inputs, schema-valid results and stable error codes
+- [x] **AGT-03**: Under default settings a generated secret never reaches the agent's transcript, stdout or stderr; no tool argument can change that
+- [x] **AGT-04**: Count and size limits per call hold whatever the agent asks for
+- [x] **AGT-05**: The threat model covers prompt injection and transcript retention
 
 ### Generation features
 
-- [ ] **GEN-01**: User can require at least one character from each chosen class, without biasing the result
-- [ ] **GEN-02**: User can generate word-based passphrases with stated entropy
-- [ ] **GEN-03**: User can generate a username and password together for a named platform
-- [ ] **GEN-04**: User can exclude look-alike characters
+- [x] **GEN-01**: User can require at least one character from each chosen class, without biasing the result
+- [x] **GEN-02**: User can generate word-based passphrases with stated entropy
+- [x] **GEN-03**: User can generate a username and password together for a named platform
+- [x] **GEN-04**: User can exclude look-alike characters
 
 ### Encryption
 
@@ -99,19 +99,19 @@
 | CORE-03 | Phase 2 | Complete |
 | CORE-04 | Phase 2 | Complete |
 | CORE-05 | Phase 2 | Complete |
-| CLI-01 | Phase 3 | Pending |
-| CLI-02 | Phase 3 | Pending |
-| CLI-03 | Phase 3 | Pending |
-| CLI-04 | Phase 3 | Pending |
-| AGT-01 | Phase 3 | Pending |
-| AGT-02 | Phase 3 | Pending |
-| AGT-03 | Phase 3 | Pending |
-| AGT-04 | Phase 3 | Pending |
-| AGT-05 | Phase 3 | Pending |
-| GEN-01 | Phase 3 | Pending |
-| GEN-02 | Phase 3 | Pending |
-| GEN-03 | Phase 3 | Pending |
-| GEN-04 | Phase 3 | Pending |
+| CLI-01 | Phase 3 | Complete |
+| CLI-02 | Phase 3 | Complete |
+| CLI-03 | Phase 3 | Complete |
+| CLI-04 | Phase 3 | Complete |
+| AGT-01 | Phase 3 | Complete |
+| AGT-02 | Phase 3 | Complete |
+| AGT-03 | Phase 3 | Complete |
+| AGT-04 | Phase 3 | Complete |
+| AGT-05 | Phase 3 | Complete |
+| GEN-01 | Phase 3 | Complete |
+| GEN-02 | Phase 3 | Complete |
+| GEN-03 | Phase 3 | Complete |
+| GEN-04 | Phase 3 | Complete |
 | ENC-01 | Phase 4 | Pending |
 | ENC-02 | Phase 4 | Pending |
 | ENC-03 | Phase 4 | Pending |

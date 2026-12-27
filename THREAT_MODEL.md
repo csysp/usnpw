@@ -11,12 +11,11 @@ This threat model covers the reduced USnPw scope: local, offline, single-user CL
   - `usnpw/cli/pwgen_cli.py`
   - `usnpw/cli/opsec_username_cli.py`
 - Core modules under `usnpw/core/*`
-
 - The Rust core, `crates/usnpw-core`, which will replace the modules above
+- The Rust command, `crates/usnpw-cli`, including its clipboard copy and its AI agent server
 
 Planned, and to be modelled here before each ships:
-- Desktop app: clipboard, screen capture, and copies held by the window toolkit
-- AI agent tool server over stdio: prompt injection, and secrets retained in transcripts
+- Desktop app: screen capture, and copies held by the window toolkit
 - Encrypted export: passphrase strength and file handling
 
 Out of scope:
@@ -46,6 +45,10 @@ Out of scope:
 3. Artifact boundary:
    Terminal history, clipboard use, and manual file exports can leak sensitive data.
 
+4. Agent boundary:
+   An AI agent is not trusted. Its requests may be written by a web page or document it has read, and its transcript
+   may be stored or sent to a model provider.
+
 ## Primary Threats
 1. Input abuse:
    malformed or extreme inputs trying to trigger undefined behavior.
@@ -55,6 +58,11 @@ Out of scope:
    accidental retention in shell/history/memory
 4. Dependency expansion:
    additional third-party packages increasing supply-chain risk.
+
+5. Transcript retention:
+   a password returned to an agent would be stored wherever its conversation is stored.
+6. Prompt injection:
+   text the agent reads could make it reveal a password, choose a weak one, or flood the user with requests.
 
 ## Mitigations
 1. Strict request validation with explicit errors.
@@ -69,7 +77,20 @@ Out of scope:
 5. Release verification:
    checksums and optional signed checksum sidecars.
 
+6. Agent server:
+   passwords are never placed in a reply, an error or a log. The person who starts the server chooses the clipboard or
+   a private folder, and no request can change that. Unknown inputs are refused, secrets below 75 bits are refused,
+   and calls are limited in size and rate. It opens no network socket.
+7. Clipboard copy:
+   the entry asks clipboard history and cloud sync to skip it, and is cleared after a delay, on Ctrl+C, and when
+   the agent server closes. Text copied later is left alone.
+
 ## Residual Risks
 1. Compromised endpoint can still exfiltrate generated data.
 2. Human operational mistakes (copy/paste, screen capture, shell logs) remain possible.
 3. Very large runs may require `--allow-token-reuse`, which reduces uniqueness quality.
+4. An agent with its own access to the clipboard or files, such as a shell tool, can read a delivered password.
+5. While a password is on the clipboard, any program running as the user can read it. Clipboard managers may ignore
+   the request to skip it, and a program that is killed outright cannot clear it on Windows or macOS.
+6. Files written by the agent server stay until the user deletes them. On Windows they take the folder's permissions,
+   so choose a folder that other accounts cannot read.

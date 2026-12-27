@@ -1,5 +1,6 @@
+use crate::bip39::wordlist;
 use crate::random::{OsRandom, Random, RandomSource};
-use crate::{Encoding, Error, Secret, group, mnemonic_from_entropy};
+use crate::{Encoding, Error, ErrorKind, Secret, group, mnemonic_from_entropy};
 use blake2::{Blake2b512, Blake2s256};
 use sha2::{Digest, Sha256, Sha512};
 use sha3::{Sha3_256, Sha3_512};
@@ -11,6 +12,13 @@ pub const MAX_LENGTH: usize = 4_096;
 pub const MAX_ENTROPY_BYTES: usize = 4_096;
 /// Settings below this strength produce a warning.
 pub const WEAK_ENTROPY_BITS: f64 = 75.0;
+pub const MAX_PASSPHRASE_WORDS: usize = 100;
+/// 77 bits.
+pub const DEFAULT_PASSPHRASE_WORDS: usize = 7;
+/// Characters that are easy to confuse when read or copied by hand.
+pub const LOOKALIKES: &str = "0Oo1lI|";
+/// Even one-in-a-thousand qualifying passwords fail this many draws less than once in 10^43 requests.
+const CLASS_ATTEMPTS: usize = 100_000;
 pub const DEFAULT_SYMBOLS: &str = "!@#$%^&*()-_=+[]{};:,?/";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -77,8 +85,9 @@ impl WordCount {
 /// What to generate. Each variant carries only the settings that affect it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Format {
-    /// Characters drawn uniformly from `alphabet`.
-    Characters { length: usize, alphabet: String },
+    /// Characters drawn uniformly from `alphabet`. With `every_class`, drawn uniformly from the passwords that
+    /// contain each class the alphabet has: lowercase, uppercase, digits and everything else.
+    Characters { length: usize, alphabet: String, every_class: bool },
     /// Random bytes as text.
     Token { bytes: usize, encoding: Encoding },
     /// The digest of random bytes as text. No stronger than the bytes that went in.
@@ -87,29 +96,65 @@ pub enum Format {
     Uuid,
     /// A BIP39 mnemonic.
     Mnemonic { words: WordCount, delimiter: String },
+    /// Words drawn uniformly from the BIP39 English list. Unlike a mnemonic, it has no checksum.
+    Passphrase { words: usize, delimiter: String },
+}
+
+fn class_of(ch: char) -> usize {
+    match ch {
+        'a'..='z' => 0,
+        'A'..='Z' => 1,
+        '0'..='9' => 2,
+        _ => 3,
+    }
+}
+
+/// Characters per class.
+fn class_sizes(alphabet: &str) -> [usize; 4] {
+    let mut sizes = [0; 4];
+    alphabet.chars().for_each(|ch| sizes[class_of(ch)] += 1);
+    sizes
+}
+
+/// The probability that a uniform password contains every class, by inclusion-exclusion.
+fn every_class_probability(length: usize, alphabet: &str) -> f64 {
+    let sizes: Vec<usize> = class_sizes(alphabet).into_iter().filter(|&size| size > 0).collect();
+    let total: usize = sizes.iter().sum();
+    (0..1_u32 << sizes.len())
+        .map(|missing| {
+            let absent: usize =
+                sizes.iter().enumerate().filter(|(i, _)| missing >> i & 1 == 1).map(|(_, size)| size).sum();
+            let sign = if missing.count_ones() % 2 == 0 { 1.0 } else { -1.0 };
+            sign * ((total - absent) as f64 / total as f64).powf(length as f64)
+        })
+        .sum()
 }
 
 impl Format {
     /// Letters, digits and the given symbols, which may be empty.
     pub fn password(length: usize, symbols: &str) -> Self {
         let alphabet = ('a'..='z').chain('A'..='Z').chain('0'..='9').chain(symbols.chars()).collect();
-        Self::Characters { length, alphabet }
+        Self::Characters { length, alphabet, every_class: false }
     }
 
     /// Entropy of the generator in bits. This is a property of the settings, not of any one output.
     pub fn entropy_bits(&self) -> f64 {
         match self {
-            Self::Characters { length, alphabet } => *length as f64 * (alphabet.chars().count().max(1) as f64).log2(),
+            Self::Characters { length, alphabet, every_class } => {
+                let bits = *length as f64 * (alphabet.chars().count().max(1) as f64).log2();
+                if *every_class { (bits + every_class_probability(*length, alphabet).log2()).max(0.0) } else { bits }
+            }
             Self::Token { bytes, .. } => *bytes as f64 * 8.0,
             Self::HashedToken { bytes, hash, .. } => (*bytes).min(hash.output_bytes()) as f64 * 8.0,
             Self::Uuid => 122.0,
             Self::Mnemonic { words, .. } => words.entropy_bytes() as f64 * 8.0,
+            Self::Passphrase { words, .. } => *words as f64 * (wordlist().len() as f64).log2(),
         }
     }
 
     fn validate(&self) -> Result<(), Error> {
         match self {
-            Self::Characters { length, alphabet } => {
+            Self::Characters { length, alphabet, every_class } => {
                 if !(1..=MAX_LENGTH).contains(length) {
                     return Err(Error::invalid(format!("length must be between 1 and {MAX_LENGTH}")));
                 }
@@ -120,12 +165,31 @@ impl Format {
                 if seen.len() < 2 {
                     return Err(Error::invalid("the character set needs at least 2 different characters"));
                 }
+                let classes = class_sizes(alphabet).into_iter().filter(|&size| size > 0).count();
+                if *every_class && *length < classes {
+                    return Err(Error::invalid(format!(
+                        "a password with one character of each kind needs a length of at least {classes}"
+                    )));
+                }
             }
             Self::Token { bytes, .. } | Self::HashedToken { bytes, .. } => {
                 if !(1..=MAX_ENTROPY_BYTES).contains(bytes) {
                     return Err(Error::invalid(format!(
                         "entropy size must be between 1 and {MAX_ENTROPY_BYTES} bytes"
                     )));
+                }
+            }
+            Self::Passphrase { words, delimiter } => {
+                if !(1..=MAX_PASSPHRASE_WORDS).contains(words) {
+                    return Err(Error::invalid(format!(
+                        "passphrase words must be between 1 and {MAX_PASSPHRASE_WORDS}"
+                    )));
+                }
+                // Words that run together can be read more than one way, so the stated entropy would be too high.
+                if !delimiter.chars().any(|ch| !ch.is_ascii_lowercase()) {
+                    return Err(Error::invalid(
+                        "the passphrase separator needs a character that is not a lowercase letter",
+                    ));
                 }
             }
             Self::Uuid | Self::Mnemonic { .. } => {}
@@ -135,14 +199,29 @@ impl Format {
 
     fn generate<S: RandomSource>(&self, random: &mut Random<S>) -> Result<Secret, Error> {
         match self {
-            Self::Characters { length, alphabet } => {
-                let alphabet: Vec<char> = alphabet.chars().collect();
-                Secret::build(4 * length, |out| {
-                    for _ in 0..*length {
-                        out.push(*random.choose(&alphabet)?);
+            Self::Characters { length, alphabet, every_class } => {
+                let characters: Vec<char> = alphabet.chars().collect();
+                let wanted = class_sizes(alphabet).map(|size| size > 0);
+                // Redrawing the whole password keeps every qualifying one equally likely. Forcing characters
+                // into chosen positions would not.
+                for _ in 0..CLASS_ATTEMPTS {
+                    let mut found = [false; 4];
+                    let secret = Secret::build(4 * length, |out| {
+                        for _ in 0..*length {
+                            let ch = *random.choose(&characters)?;
+                            found[class_of(ch)] = true;
+                            out.push(ch);
+                        }
+                        Ok(())
+                    })?;
+                    if !every_class || found == wanted {
+                        return Ok(secret);
                     }
-                    Ok(())
-                })
+                }
+                Err(Error::new(
+                    ErrorKind::Exhausted,
+                    "one kind of character is too rare in this character set. Use a longer password",
+                ))
             }
             Self::Token { bytes, encoding } => encoding.encode(&random_bytes(random, *bytes)?),
             Self::HashedToken { bytes, hash: algorithm, encoding } => {
@@ -168,6 +247,15 @@ impl Format {
             Self::Mnemonic { words, delimiter } => {
                 mnemonic_from_entropy(&random_bytes(random, words.entropy_bytes())?, delimiter)
             }
+            Self::Passphrase { words, delimiter } => Secret::build(words * (8 + delimiter.len()), |out| {
+                for i in 0..*words {
+                    if i > 0 {
+                        out.push_str(delimiter);
+                    }
+                    out.push_str(random.choose(wordlist())?);
+                }
+                Ok(())
+            }),
         }
     }
 }
@@ -182,7 +270,7 @@ fn random_bytes<S: RandomSource>(random: &mut Random<S>, len: usize) -> Result<Z
 pub struct PasswordRequest {
     pub count: usize,
     pub format: Format,
-    /// Characters per group; zero disables grouping. UUIDs and mnemonics are never grouped.
+    /// Characters per group; zero disables grouping. UUIDs, mnemonics and passphrases are never grouped.
     pub group_size: usize,
     pub group_separator: String,
     pub group_pad: Option<char>,
@@ -211,6 +299,17 @@ impl PasswordResult {
     pub fn is_weak(&self) -> bool {
         self.entropy_bits < WEAK_ENTROPY_BITS
     }
+
+    /// KeePassXC's quality bands.
+    pub fn quality(&self) -> &'static str {
+        match self.entropy_bits {
+            bits if bits <= 0.0 => "bad",
+            bits if bits < 40.0 => "poor",
+            bits if bits < 75.0 => "weak",
+            bits if bits < 100.0 => "good",
+            _ => "excellent",
+        }
+    }
 }
 
 pub fn generate_passwords(request: &PasswordRequest) -> Result<PasswordResult, Error> {
@@ -224,7 +323,7 @@ pub fn generate_passwords_with(request: &PasswordRequest, source: impl RandomSou
     }
     request.format.validate()?;
     let group_size = match request.format {
-        Format::Uuid | Format::Mnemonic { .. } => 0,
+        Format::Uuid | Format::Mnemonic { .. } | Format::Passphrase { .. } => 0,
         _ => request.group_size,
     };
     let mut random = Random::new(source);
@@ -240,7 +339,6 @@ pub fn generate_passwords_with(request: &PasswordRequest, source: impl RandomSou
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ErrorKind;
     use crate::random::testing::{Broken, Repeatable};
 
     fn one(format: Format) -> Secret {
@@ -268,6 +366,44 @@ mod tests {
         let expected = 200_000.0 / 85.0;
         let chi2: f64 = counts.values().map(|c: &f64| (c - expected).powi(2) / expected).sum();
         assert!(chi2 < 84.0 + 5.0 * 168.0_f64.sqrt(), "chi2 {chi2}");
+    }
+
+    #[test]
+    fn every_class_is_uniform_over_qualifying_passwords() {
+        let alphabet = "abC1";
+        let characters: Vec<char> = alphabet.chars().collect();
+        let mut valid = HashSet::new();
+        for i in 0..256 {
+            let text: String = (0..4).map(|n| characters[i >> (2 * n) & 3]).collect();
+            if text.contains(['a', 'b']) && text.contains('C') && text.contains('1') {
+                valid.insert(text);
+            }
+        }
+        let format = Format::Characters { length: 4, alphabet: alphabet.to_owned(), every_class: true };
+        assert!((format.entropy_bits() - (valid.len() as f64).log2()).abs() < 1e-9);
+
+        let mut counts = std::collections::HashMap::new();
+        for seed in 0..10 {
+            let request = PasswordRequest { count: MAX_COUNT, ..PasswordRequest::new(format.clone()) };
+            for secret in generate_passwords_with(&request, Repeatable(seed)).unwrap().secrets {
+                *counts.entry(secret.expose().to_owned()).or_insert(0.0) += 1.0;
+            }
+        }
+        assert_eq!(counts.keys().cloned().collect::<HashSet<_>>(), valid);
+        let expected = 100_000.0 / valid.len() as f64;
+        let chi2: f64 = counts.values().map(|c: &f64| (c - expected).powi(2) / expected).sum();
+        let freedom = (valid.len() - 1) as f64;
+        assert!(chi2 < freedom + 5.0 * (2.0 * freedom).sqrt(), "chi2 {chi2}");
+    }
+
+    #[test]
+    fn passphrases_state_their_entropy() {
+        let words = DEFAULT_PASSPHRASE_WORDS;
+        let result =
+            generate_passwords(&PasswordRequest::new(Format::Passphrase { words, delimiter: "-".to_owned() })).unwrap();
+        assert_eq!(result.secrets[0].expose().split('-').filter(|word| wordlist().contains(word)).count(), words);
+        assert_eq!(result.entropy_bits, 77.0);
+        assert!(!result.is_weak());
     }
 
     #[test]
@@ -306,7 +442,12 @@ mod tests {
             Format::password(0, ""),
             Format::password(MAX_LENGTH + 1, ""),
             Format::password(20, "a"),
-            Format::Characters { length: 20, alphabet: "x".to_owned() },
+            Format::Characters { length: 20, alphabet: "x".to_owned(), every_class: false },
+            Format::Characters { length: 2, alphabet: "aB1".to_owned(), every_class: true },
+            Format::Passphrase { words: 0, delimiter: "-".to_owned() },
+            Format::Passphrase { words: MAX_PASSPHRASE_WORDS + 1, delimiter: "-".to_owned() },
+            Format::Passphrase { words: 7, delimiter: String::new() },
+            Format::Passphrase { words: 7, delimiter: "x".to_owned() },
             Format::Token { bytes: 0, encoding: Encoding::Hex },
             Format::Token { bytes: MAX_ENTROPY_BYTES + 1, encoding: Encoding::Hex },
         ];

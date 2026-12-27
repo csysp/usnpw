@@ -18,8 +18,9 @@ pub use bip39::{mnemonic_from_entropy, wordlist as bip39_wordlist};
 pub use encode::{Encoding, group};
 pub use error::{Error, ErrorKind};
 pub use password::{
-    DEFAULT_SYMBOLS, Format, Hash, MAX_COUNT, MAX_ENTROPY_BYTES, MAX_LENGTH, PasswordRequest, PasswordResult,
-    WEAK_ENTROPY_BITS, WordCount, generate_passwords, generate_passwords_with, hash,
+    DEFAULT_PASSPHRASE_WORDS, DEFAULT_SYMBOLS, Format, Hash, LOOKALIKES, MAX_COUNT, MAX_ENTROPY_BYTES, MAX_LENGTH,
+    MAX_PASSPHRASE_WORDS, PasswordRequest, PasswordResult, WEAK_ENTROPY_BITS, WordCount, generate_passwords,
+    generate_passwords_with, hash,
 };
 pub use platform::{PLATFORMS, Platform};
 pub use random::{OsRandom, Random, RandomSource};

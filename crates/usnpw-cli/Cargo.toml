@@ -1,0 +1,25 @@
+[package]
+name = "usnpw-cli"
+description = "Offline password and username generator for people and AI agents"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "usnpw"
+path = "src/main.rs"
+
+[dependencies]
+arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
+clap = { version = "4.6", features = ["derive"] }
+clap_complete = "4.6"
+ctrlc = { version = "3.5", features = ["termination"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+usnpw-core = { path = "../usnpw-core" }
+
+[lints]
+workspace = true

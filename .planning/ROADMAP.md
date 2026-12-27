@@ -55,7 +55,12 @@ Plans:
   2. User can get passphrases, class-guaranteed passwords and platform pairs
   3. User can copy a secret without it appearing in the terminal
   4. An agent can generate a username and password for a platform, and the password is absent from the full session transcript
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [x] 03-01: Generation options
+- [x] 03-02: The Rust command
+- [x] 03-03: Agent server
 
 ### Phase 4: Encrypted export
 **Goal**: Results can leave the tool without touching disk in plaintext
@@ -93,7 +98,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Fix the reference | 4/4 | In progress | - |
 | 2. Shared core | 1/1 | Complete | 2026-12-27 |
-| 3. Command line and agents | 0/TBD | Not started | - |
+| 3. Command line and agents | 3/3 | In progress | - |
 | 4. Encrypted export | 0/TBD | Not started | - |
 | 5. Desktop app | 0/TBD | Not started | - |
 | 6. Signed releases | 0/TBD | Not started | - |

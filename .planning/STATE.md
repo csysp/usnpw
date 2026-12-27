@@ -4,8 +4,8 @@ status: executing
 progress:
   total_phases: 6
   completed_phases: 1
-  total_plans: 5
-  completed_plans: 5
+  total_plans: 8
+  completed_plans: 8
   percent: 33
 ---
 
@@ -21,8 +21,8 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 3 of 6 (Command line and agents)
-Plan: not yet planned
-Status: Ready to plan
+Plan: 3 of 3 in current phase
+Status: Code complete; Windows and macOS CI pending
 Last activity: 2026-12-27 — Phase 1 code complete; Phase 2 complete
 
 Progress: [███░░░░░░░] 33%
@@ -32,6 +32,7 @@ Progress: [███░░░░░░░] 33%
 ### Decisions
 
 - [Phase 2]: Rust core and Slint approved by the owner
+- [Phase 3]: Agents never receive a secret; awaiting owner confirmation
 - [Phase 2]: Python stays as the reference until the Rust CLI replaces it
 
 ### Pending Todos
@@ -47,5 +48,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-12-27
-Stopped at: 02-01 complete
+Stopped at: 03-03 complete
 Resume file: None

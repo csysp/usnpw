@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/usnpw-core"]
+members = ["crates/usnpw-cli", "crates/usnpw-core"]
 
 [workspace.package]
 version = "0.1.0"

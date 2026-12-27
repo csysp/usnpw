@@ -75,3 +75,11 @@ flowchart LR
 | `tests/vectors.tsv` | Expected results written by the Python reference (`tools/gen_vectors.py`) |
 
 Reported strength is the generator's entropy. The Python tool's per-output pattern score is not carried over: a random generator's output is as strong as its settings, whatever one sample looks like.
+
+`crates/usnpw-cli` builds the `usnpw` command on top of it.
+
+| Path | Role |
+|---|---|
+| `src/args.rs`, `src/main.rs`, `src/output.rs` | Flags, commands, text and JSON output |
+| `src/clipboard.rs` | Copies a secret and clears it later |
+| `src/mcp.rs` | AI agent server. Secrets leave only through its `Delivery` type, never through a reply |
