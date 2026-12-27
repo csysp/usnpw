@@ -14,4 +14,4 @@ Keep contributions minimal, auditable, and stdlib-first. Preserve hardened defau
 No telemetry or hidden network behavior. No silent security or privacy failures. Keep `usnpw/core/*` reusable and keep the CLI layer thin. Error messages should be explicit and actionable.
 
 ## Security-Sensitive Changes
-Changes to uniqueness logic, stream tagging/counter handling, release artifact verification, or output handling must document threat-model rationale, failure behavior, and migration or compatibility notes when relevant.
+Changes to uniqueness logic, release artifact verification, or output handling must document threat-model rationale, failure behavior, and migration or compatibility notes when relevant.

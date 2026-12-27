@@ -23,7 +23,6 @@ flowchart LR
     UNSVC --> SCH[username_schemes]
     UNSVC --> GEN[username_generation]
     UNSVC --> UNI[username_uniqueness]
-    UNSVC --> STRM[username_stream_state]
 
 ```
 
@@ -50,17 +49,16 @@ flowchart LR
 | Path | Role |
 |---|---|
 | `usnpw/core/password_service.py` | Password request validation and orchestration |
-| `usnpw/core/username_service.py` | In-memory, stream-only username orchestration |
+| `usnpw/core/username_service.py` | In-memory username orchestration and per-run uniqueness |
 | `usnpw/core/models.py` | Typed request/response contracts |
 
 ## Generation Primitives
 | Path | Role |
 |---|---|
 | `usnpw/core/password_engine.py` | Secret generation primitives |
-| `usnpw/core/username_generation.py` | Candidate generation and stream tagging |
+| `usnpw/core/username_generation.py` | Candidate generation and constraint checks |
 | `usnpw/core/username_lexicon.py` | Token pools and run subsets |
 | `usnpw/core/username_schemes.py` | Scheme definitions and balancing |
 | `usnpw/core/username_policies.py` | Platform normalization policies |
 | `usnpw/core/username_uniqueness.py` | Token extraction and repeat checks |
-| `usnpw/core/username_stream_state.py` | Stateless stream tag derivation helpers |
 

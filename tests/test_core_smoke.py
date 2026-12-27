@@ -12,7 +12,6 @@ from usnpw.core import (
     username_generation,
     username_lexicon,
     username_schemes,
-    username_stream_state,
     username_uniqueness,
 )
 from usnpw.core.username_generation import normalize_for_platform
@@ -49,349 +48,6 @@ class CoreSmokeTests(unittest.TestCase):
         policy = PLATFORM_POLICIES["telegram"]
         out = normalize_for_platform("A!B.C__D-", policy=policy, max_len=32)
         self.assertEqual(out, "abc_d")
-
-    def test_stream_generation_state_is_only_updated_for_emitted_usernames(self) -> None:
-        base36 = "0123456789abcdefghijklmnopqrstuvwxyz"
-        stream_key = b"\x01" * 32
-        tag_map = {ch: ch for ch in base36}
-
-        # Force at least one stream-tag re-roll by disallowing the first tag character.
-        tag0 = username_stream_state.stream_tag(tag_map, 0, scramble_key=stream_key)
-        tag1 = username_stream_state.stream_tag(tag_map, 1, scramble_key=stream_key)
-        self.assertNotEqual(tag0, tag1)
-
-        policy = PlatformPolicy(
-            min_len=1,
-            max_len=32,
-            lowercase=True,
-            case_insensitive=True,
-            disallow_re=re.compile(re.escape(tag0)),
-            collapse_re=None,
-            trim_chars="",
-            separators=("", "_", "-", "."),
-        )
-
-        pools = username_lexicon.RunPools(
-            adjectives=["able", "brisk", "clean"],
-            nouns=["node", "token", "buffer"],
-            verbs=["build", "trace", "encode"],
-            pseudos=["keko", "mavu", "nori"],
-            tags=["xx", "yy", "zz"],
-        )
-        schemes = [username_schemes.Scheme("adj_noun", 1.0, username_schemes.scheme_adj_noun)]
-        state = username_schemes.GenState(
-            recent_schemes=[],
-            recent_seps=[],
-            recent_case_styles=[],
-            scheme_counts={},
-            total_target=1,
-            max_scheme_pct=1.0,
-        )
-
-        username, scheme_name, sep_used, case_style_used, used_tokens, stream_counter = username_generation.generate_stream_unique(
-            stream_key=stream_key,
-            stream_tag_map=tag_map,
-            stream_counter=0,
-            token_blacklist=set(),
-            max_len=32,
-            min_len=1,
-            policy=policy,
-            disallow_prefixes=tuple(),
-            disallow_substrings=tuple(),
-            state=state,
-            schemes=schemes,
-            pools=pools,
-            history_n=10,
-            block_tokens=False,
-            attempts=50,
-        )
-        self.assertTrue(username)
-        self.assertGreaterEqual(stream_counter, 2, "expected at least one tag re-roll")
-        self.assertEqual(len(state.recent_schemes), 1)
-        self.assertEqual(state.scheme_counts.get(scheme_name), 1)
-        self.assertEqual(state.recent_schemes[-1], scheme_name)
-        self.assertEqual(state.recent_seps[-1], sep_used)
-        self.assertEqual(state.recent_case_styles[-1], case_style_used)
-
-    def test_stream_generation_accepts_large_counter_values(self) -> None:
-        stream_key = b"\x02" * 32
-        base36 = "0123456789abcdefghijklmnopqrstuvwxyz"
-        tag_map = {ch: ch for ch in base36}
-        start_counter = 1 << 64
-
-        policy = PLATFORM_POLICIES["reddit"]
-        pools = username_lexicon.RunPools(
-            adjectives=["able", "brisk", "clean"],
-            nouns=["node", "token", "buffer"],
-            verbs=["build", "trace", "encode"],
-            pseudos=["keko", "mavu", "nori"],
-            tags=["xx", "yy", "zz"],
-        )
-        schemes = [username_schemes.Scheme("adj_noun", 1.0, username_schemes.scheme_adj_noun)]
-        state = username_schemes.GenState(
-            recent_schemes=[],
-            recent_seps=[],
-            recent_case_styles=[],
-            scheme_counts={},
-            total_target=1,
-            max_scheme_pct=1.0,
-        )
-
-        username, _, _, _, _, stream_counter = username_generation.generate_stream_unique(
-            stream_key=stream_key,
-            stream_tag_map=tag_map,
-            stream_counter=start_counter,
-            token_blacklist=set(),
-            max_len=32,
-            min_len=policy.min_len,
-            policy=policy,
-            disallow_prefixes=tuple(),
-            disallow_substrings=tuple(),
-            state=state,
-            schemes=schemes,
-            pools=pools,
-            history_n=10,
-            block_tokens=False,
-            attempts=50,
-        )
-        self.assertTrue(username)
-        self.assertGreater(stream_counter, start_counter)
-
-    def test_stream_generation_is_unique_with_duplicate_guard_at_small_max_len(self) -> None:
-        stream_key = b"\x03" * 32
-        base36 = "0123456789abcdefghijklmnopqrstuvwxyz"
-        tag_map = {ch: ch for ch in base36}
-
-        policy = PLATFORM_POLICIES["reddit"]
-
-        def _fixed_builder(state, pools, history_n):  # type: ignore[no-untyped-def]
-            del state, pools, history_n
-            return "a", "", "lower", {"a"}
-
-        pools = username_lexicon.RunPools(
-            adjectives=["a"],
-            nouns=["a"],
-            verbs=["a"],
-            pseudos=["a"],
-            tags=["a"],
-        )
-        schemes = [username_schemes.Scheme("fixed", 1.0, _fixed_builder)]
-        state = username_schemes.GenState(
-            recent_schemes=[],
-            recent_seps=[],
-            recent_case_styles=[],
-            scheme_counts={},
-            total_target=1000,
-            max_scheme_pct=1.0,
-        )
-
-        seen: set[str] = set()
-        counter = 0
-        for _ in range(1000):
-            before = len(seen)
-            username, _, _, _, _, counter = username_generation.generate_stream_unique(
-                stream_key=stream_key,
-                stream_tag_map=tag_map,
-                stream_counter=counter,
-                token_blacklist=set(),
-                max_len=3,
-                min_len=3,
-                policy=policy,
-                disallow_prefixes=tuple(),
-                disallow_substrings=tuple(),
-                state=state,
-                schemes=schemes,
-                pools=pools,
-                history_n=1,
-                block_tokens=False,
-                attempts=200,
-                existing_username_keys=seen,
-            )
-            self.assertIn(username, seen)
-            self.assertEqual(len(seen), before + 1)
-        self.assertEqual(len(seen), 1000)
-
-    def test_stream_generation_rejects_unrepresentable_counter_space(self) -> None:
-        stream_key = b"\x04" * 32
-        base36 = "0123456789abcdefghijklmnopqrstuvwxyz"
-        tag_map = {ch: ch for ch in base36}
-        policy = PLATFORM_POLICIES["reddit"]
-
-        pools = username_lexicon.RunPools(
-            adjectives=["able"],
-            nouns=["node"],
-            verbs=["build"],
-            pseudos=["keko"],
-            tags=["xx"],
-        )
-        schemes = [username_schemes.Scheme("adj_noun", 1.0, username_schemes.scheme_adj_noun)]
-        state = username_schemes.GenState(
-            recent_schemes=[],
-            recent_seps=[],
-            recent_case_styles=[],
-            scheme_counts={},
-            total_target=1,
-            max_scheme_pct=1.0,
-        )
-
-        with self.assertRaisesRegex(RuntimeError, "exceeded representable space"):
-            username_generation.generate_stream_unique(
-                stream_key=stream_key,
-                stream_tag_map=tag_map,
-                stream_counter=36**3,
-                token_blacklist=set(),
-                max_len=3,
-                min_len=3,
-                policy=policy,
-                disallow_prefixes=tuple(),
-                disallow_substrings=tuple(),
-                state=state,
-                schemes=schemes,
-                pools=pools,
-                history_n=1,
-                block_tokens=False,
-                attempts=10,
-            )
-
-    def test_stream_generation_rechecks_repeated_patterns_after_tagging(self) -> None:
-        stream_key = b"\x05" * 32
-        base36 = "0123456789abcdefghijklmnopqrstuvwxyz"
-        tag_map = {ch: ch for ch in base36}
-        policy = PLATFORM_POLICIES["reddit"]
-
-        pools = username_lexicon.RunPools(
-            adjectives=["able"],
-            nouns=["node"],
-            verbs=["build"],
-            pseudos=["keko"],
-            tags=["xx"],
-        )
-        schemes = [username_schemes.Scheme("adj_noun", 1.0, username_schemes.scheme_adj_noun)]
-        state = username_schemes.GenState(
-            recent_schemes=[],
-            recent_seps=[],
-            recent_case_styles=[],
-            scheme_counts={},
-            total_target=1,
-            max_scheme_pct=1.0,
-        )
-
-        with (
-            patch("usnpw.core.username_generation.stream_state.stream_tag", return_value="axis"),
-            patch("usnpw.core.username_generation.uniqueness.apply_stream_tag", return_value="axisaxis"),
-        ):
-            with self.assertRaisesRegex(RuntimeError, "stream-unique username"):
-                username_generation.generate_stream_unique(
-                    stream_key=stream_key,
-                    stream_tag_map=tag_map,
-                    stream_counter=0,
-                    token_blacklist=set(),
-                    max_len=16,
-                    min_len=3,
-                    policy=policy,
-                    disallow_prefixes=tuple(),
-                    disallow_substrings=tuple(),
-                    state=state,
-                    schemes=schemes,
-                    pools=pools,
-                    history_n=1,
-                    block_tokens=False,
-                    attempts=3,
-                )
-
-    def test_stream_generation_propagates_unexpected_inner_runtime_error(self) -> None:
-        stream_key = b"\x08" * 32
-        base36 = "0123456789abcdefghijklmnopqrstuvwxyz"
-        tag_map = {ch: ch for ch in base36}
-        policy = PLATFORM_POLICIES["reddit"]
-        pools = username_lexicon.RunPools(
-            adjectives=["able"],
-            nouns=["node"],
-            verbs=["build"],
-            pseudos=["keko"],
-            tags=["xx"],
-        )
-        schemes = [username_schemes.Scheme("adj_noun", 1.0, username_schemes.scheme_adj_noun)]
-        state = username_schemes.GenState(
-            recent_schemes=[],
-            recent_seps=[],
-            recent_case_styles=[],
-            scheme_counts={},
-            total_target=1,
-            max_scheme_pct=1.0,
-        )
-
-        with patch(
-            "usnpw.core.username_generation.generate_unique",
-            side_effect=RuntimeError("boom-scheme-error"),
-        ):
-            with self.assertRaisesRegex(RuntimeError, "boom-scheme-error"):
-                username_generation.generate_stream_unique(
-                    stream_key=stream_key,
-                    stream_tag_map=tag_map,
-                    stream_counter=0,
-                    token_blacklist=set(),
-                    max_len=16,
-                    min_len=policy.min_len,
-                    policy=policy,
-                    disallow_prefixes=tuple(),
-                    disallow_substrings=tuple(),
-                    state=state,
-                    schemes=schemes,
-                    pools=pools,
-                    history_n=1,
-                    block_tokens=False,
-                    attempts=3,
-                )
-
-    def test_stream_generation_inner_attempt_budget_respects_small_attempts(self) -> None:
-        stream_key = b"\x09" * 32
-        base36 = "0123456789abcdefghijklmnopqrstuvwxyz"
-        tag_map = {ch: ch for ch in base36}
-        policy = PLATFORM_POLICIES["reddit"]
-        pools = username_lexicon.RunPools(
-            adjectives=["able"],
-            nouns=["node"],
-            verbs=["build"],
-            pseudos=["keko"],
-            tags=["xx"],
-        )
-        schemes = [username_schemes.Scheme("adj_noun", 1.0, username_schemes.scheme_adj_noun)]
-        state = username_schemes.GenState(
-            recent_schemes=[],
-            recent_seps=[],
-            recent_case_styles=[],
-            scheme_counts={},
-            total_target=1,
-            max_scheme_pct=1.0,
-        )
-        seen_attempts: list[int] = []
-
-        def _fake_generate_unique(*args, **kwargs):  # type: ignore[no-untyped-def]
-            del args
-            seen_attempts.append(kwargs["attempts"])
-            raise RuntimeError(username_generation.UNIQUE_ATTEMPT_BUDGET_ERROR)
-
-        with patch("usnpw.core.username_generation.generate_unique", side_effect=_fake_generate_unique):
-            with self.assertRaisesRegex(RuntimeError, "stream-unique username"):
-                username_generation.generate_stream_unique(
-                    stream_key=stream_key,
-                    stream_tag_map=tag_map,
-                    stream_counter=0,
-                    token_blacklist=set(),
-                    max_len=16,
-                    min_len=policy.min_len,
-                    policy=policy,
-                    disallow_prefixes=tuple(),
-                    disallow_substrings=tuple(),
-                    state=state,
-                    schemes=schemes,
-                    pools=pools,
-                    history_n=1,
-                    block_tokens=False,
-                    attempts=1,
-                )
-        self.assertEqual(seen_attempts, [1])
 
     def test_generate_unique_rejects_empty_scheme_list(self) -> None:
         policy = PLATFORM_POLICIES["reddit"]
@@ -464,106 +120,36 @@ class CoreSmokeTests(unittest.TestCase):
                 attempts=5,
             )
 
-    def test_stream_generation_retries_after_transient_inner_failure(self) -> None:
-        stream_key = b"\x06" * 32
-        base36 = "0123456789abcdefghijklmnopqrstuvwxyz"
-        tag_map = {ch: ch for ch in base36}
-        policy = PLATFORM_POLICIES["reddit"]
+    def _generate_fixed(self, *, used_keys: set[str], blocked_tokens: set[str]) -> str:
+        def _fixed_builder(state, pools, history_n):  # type: ignore[no-untyped-def]
+            del state, pools, history_n
+            return "alpha_node", "_", "lower", {"alpha", "node"}
 
-        pools = username_lexicon.RunPools(
-            adjectives=["able"],
-            nouns=["node"],
-            verbs=["build"],
-            pseudos=["keko"],
-            tags=["xx"],
-        )
-        schemes = [username_schemes.Scheme("adj_noun", 1.0, username_schemes.scheme_adj_noun)]
-        state = username_schemes.GenState(
-            recent_schemes=[],
-            recent_seps=[],
-            recent_case_styles=[],
-            scheme_counts={},
-            total_target=1,
-            max_scheme_pct=1.0,
-        )
+        state = username_schemes.GenState([], [], [], {}, total_target=1, max_scheme_pct=1.0)
+        return username_generation.generate_unique(
+            username_blacklist_keys=used_keys,
+            token_blacklist=blocked_tokens,
+            max_len=16,
+            min_len=3,
+            policy=PLATFORM_POLICIES["reddit"],
+            disallow_prefixes=(),
+            disallow_substrings=(),
+            state=state,
+            schemes=[username_schemes.Scheme("fixed", 1.0, _fixed_builder)],
+            pools=username_lexicon.RunPools([], [], [], [], []),
+            history_n=1,
+            block_tokens=True,
+            attempts=5,
+        )[0]
 
-        with patch(
-            "usnpw.core.username_generation.generate_unique",
-            side_effect=[
-                RuntimeError("Failed to generate a unique username within attempt budget."),
-                ("able_node", "adj_noun", "_", "lower", {"able", "node"}),
-            ],
-        ):
-            username, scheme_name, sep_used, case_style_used, used_tokens, stream_counter = username_generation.generate_stream_unique(
-                stream_key=stream_key,
-                stream_tag_map=tag_map,
-                stream_counter=0,
-                token_blacklist=set(),
-                max_len=16,
-                min_len=policy.min_len,
-                policy=policy,
-                disallow_prefixes=tuple(),
-                disallow_substrings=tuple(),
-                state=state,
-                schemes=schemes,
-                pools=pools,
-                history_n=1,
-                block_tokens=True,
-                attempts=4,
-            )
-        self.assertTrue(username)
-        self.assertEqual(scheme_name, "adj_noun")
-        self.assertEqual(sep_used, "_")
-        self.assertEqual(case_style_used, "lower")
-        self.assertEqual(used_tokens, {"able", "node"})
-        self.assertEqual(stream_counter, 1)
-        self.assertEqual(state.scheme_counts.get("adj_noun"), 1)
+    def test_generate_unique_rejects_already_emitted_username(self) -> None:
+        self.assertEqual(self._generate_fixed(used_keys=set(), blocked_tokens=set()), "alpha_node")
+        with self.assertRaisesRegex(RuntimeError, "Failed to generate a unique username"):
+            self._generate_fixed(used_keys={"alpha_node"}, blocked_tokens=set())
 
-    def test_stream_generation_propagates_token_exhaustion_after_inner_windows(self) -> None:
-        stream_key = b"\x07" * 32
-        base36 = "0123456789abcdefghijklmnopqrstuvwxyz"
-        tag_map = {ch: ch for ch in base36}
-        policy = PLATFORM_POLICIES["reddit"]
-
-        pools = username_lexicon.RunPools(
-            adjectives=["able"],
-            nouns=["node"],
-            verbs=["build"],
-            pseudos=["keko"],
-            tags=["xx"],
-        )
-        schemes = [username_schemes.Scheme("adj_noun", 1.0, username_schemes.scheme_adj_noun)]
-        state = username_schemes.GenState(
-            recent_schemes=[],
-            recent_seps=[],
-            recent_case_styles=[],
-            scheme_counts={},
-            total_target=1,
-            max_scheme_pct=1.0,
-        )
-
-        with patch(
-            "usnpw.core.username_generation.generate_unique",
-            side_effect=RuntimeError(username_generation.TOKEN_BLOCK_EXHAUSTION_ERROR),
-        ):
-            with self.assertRaisesRegex(RuntimeError, "Token-block candidate space exhausted"):
-                username_generation.generate_stream_unique(
-                    stream_key=stream_key,
-                    stream_tag_map=tag_map,
-                    stream_counter=0,
-                    token_blacklist=set(),
-                    max_len=16,
-                    min_len=policy.min_len,
-                    policy=policy,
-                    disallow_prefixes=tuple(),
-                    disallow_substrings=tuple(),
-                    state=state,
-                    schemes=schemes,
-                    pools=pools,
-                    history_n=1,
-                    block_tokens=True,
-                    attempts=3,
-                )
+    def test_generate_unique_reports_token_exhaustion(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "Token-block candidate space exhausted"):
+            self._generate_fixed(used_keys=set(), blocked_tokens={"alpha"})
 
     def test_core_package_import_is_lightweight(self) -> None:
         probe = (
@@ -581,12 +167,10 @@ class CoreSmokeTests(unittest.TestCase):
         self.assertEqual(lines, ["0", "0"])
 
     def test_uniqueness_helpers_are_consistent(self) -> None:
-        policy = PLATFORM_POLICIES["reddit"]
         normalize_token = username_lexicon.normalize_token
         tokens = username_uniqueness.extract_component_tokens("Alpha_Beta-123", normalize_token=normalize_token)
         self.assertEqual(tokens, {"alpha", "beta", "123"})
         self.assertTrue(username_uniqueness.has_repeated_component_pattern("axisaxis", normalize_token=normalize_token))
-        self.assertEqual(username_uniqueness.apply_stream_tag("samplecore", "abc", policy, 16, 3), "samplecore-abc")
         self.assertIn("Token-block saturation reached", username_uniqueness.token_saturation_message(10, 7, 8))
 
     def test_generate_unique_skips_component_extraction_when_token_blocking_disabled(self) -> None:

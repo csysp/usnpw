@@ -1,6 +1,6 @@
 # Threat Model
 
-Last updated: 2026-02-23
+Last updated: 2026-12-27
 
 This threat model covers the reduced USnPw scope: local, offline, single-user CLI credential generation.
 
@@ -23,7 +23,7 @@ Out of scope:
 3. Minimize recoverable local artifacts by default.
 4. Fail closed on invalid inputs and unsupported secure-state pathways.
 5. Avoid dependency and network attack surface (stdlib-only, no telemetry, no background calls).
-6. In memory cleared on application exit. 
+6. Keep generated values in process memory only. Memory is released to the OS on exit but is not wiped.
 
 ## Assets
 - Generated password outputs.
@@ -51,8 +51,11 @@ Out of scope:
 1. Strict request validation with explicit errors.
 2. Hardened username defaults:
    token blocking on, no-leading-digit on, anti-repeat tuning enabled.
-3. In-memory-only username stream behavior:
-   no stream-state file persistence, no username/token ledger persistence.
+3. In-memory-only username uniqueness:
+   each run keeps a set of the usernames it has emitted and rejects repeats. Nothing is written to disk,
+   so separate runs do not know about each other.
+   Usernames carry no counter or tag. An earlier design added one, which made every username recognizable
+   as USnPw output. If no unique candidate is found within the attempt budget, generation fails with an error.
 4. Statically bounded generation attempts and deterministic fail messages.
 5. Release verification:
    checksums and optional signed checksum sidecars.
