@@ -26,7 +26,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--max-entropy",
         action="store_true",
-        help="hardened preset: force 512-bit base64url output for post-quantum margin",
+        help="preset: 512 random bits as base64url",
     )
 
     # Token/hash args
