@@ -117,8 +117,8 @@ kal kel kil kol kul kar ker kir kor kur ral rel ril rol rul
 vek vix vox vuz tek tix tox tuz nek nix nox nuz sek six sox suz rek rix rox ruz mek mix mox muz lek lix lox luz
 quo que qua qui sva sve svi svo twa twe twi two
 kyo kyu kya kye ryo ryu rya rye tyo tyu tya tye
-dex drel drim drom drun flex flen flir flos flut glim glen glos glut klen klir klos klut
-pran pren prim prom prun tren trim trom trun slen slim slom slut spen spin spon sput sten stim stom stut
+dex drel drim drom drun flex flen flir flos flut glim glen glos klen klir klos klut
+pran pren prim prom prun tren trim trom trun slen slim slom spen spin spon sput sten stim stom stut
 """.split()
 
 

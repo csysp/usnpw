@@ -11,4 +11,10 @@ Report privately via our email and include affected component, impact, reproduct
 Reports are acknowledged promptly, triaged by severity, fixed with tests and release notes, and disclosed publicly after a patch is available.
 
 ## Release Verification and Signing
-Release artifacts include `*.sha256` sidecars from `tools/release.py`. CI also signs checksum sidecars with GPG (workflow: `.github/workflows/release-artifacts.yml`, job: `Sign Checksums`) and publishes `*.sha256.asc` plus `usnpw-release-publickey.asc` in the `usnpw-signatures` artifact.
+From version 0.2.0, each release has a `SHA256SUMS` file signed with GPG, a build provenance record, and bills of materials. See [release signing](docs/RELEASE_SIGNING.md) for how to check a download.
+
+The release key's fingerprint is:
+
+```text
+D66F 46CD 542E 6394 33AC 825D C35F 65D0 66AF 9B56
+```

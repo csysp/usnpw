@@ -1,0 +1,31 @@
+[package]
+name = "usnpw-cli"
+description = "Offline password and username generator for people and AI agents"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "usnpw"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+clap_complete = "4.6"
+rpassword = "8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+usnpw-clipboard = { path = "../usnpw-clipboard" }
+usnpw-core = { path = "../usnpw-core" }
+usnpw-export = { path = "../usnpw-export" }
+zeroize = "1.9"
+
+[dev-dependencies]
+arboard = { version = "3.7", default-features = false }
+tempfile = "3.27"
+
+[lints]
+workspace = true

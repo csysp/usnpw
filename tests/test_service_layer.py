@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import string
 import unittest
 from unittest.mock import patch
 
-from usnpw.core.models import PasswordRequest, UsernameRequest
+from usnpw.core.models import (
+    PASSWORD_MAX_ENTROPY_BYTES,
+    PASSWORD_MAX_LENGTH,
+    PasswordRequest,
+    UsernameRequest,
+)
 from usnpw.core.password_service import generate_passwords
 from usnpw.core.username_lexicon import RunPools
 from usnpw.core.username_service import generate_usernames
@@ -112,6 +118,42 @@ class ServiceLayerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "bip39_wordlist filename is required when format is bip39"):
             generate_passwords(PasswordRequest(count=1, format="bip39", words=24, bip39_wordlist=""))
 
+    def test_password_service_caps_output_size(self) -> None:
+        at_limit = generate_passwords(PasswordRequest(length=PASSWORD_MAX_LENGTH))
+        self.assertEqual(len(at_limit.outputs[0]), PASSWORD_MAX_LENGTH)
+        at_limit = generate_passwords(PasswordRequest(format="hex", entropy_bytes=PASSWORD_MAX_ENTROPY_BYTES))
+        self.assertEqual(len(at_limit.outputs[0]), 2 * PASSWORD_MAX_ENTROPY_BYTES)
+        for request in (
+            PasswordRequest(length=PASSWORD_MAX_LENGTH + 1),
+            PasswordRequest(format="hex", entropy_bytes=PASSWORD_MAX_ENTROPY_BYTES + 1),
+            PasswordRequest(format="hex", bits=8 * (PASSWORD_MAX_ENTROPY_BYTES + 1)),
+        ):
+            with self.subTest(request=request), self.assertRaisesRegex(ValueError, "must be <="):
+                generate_passwords(request)
+
+    def test_password_service_groups_passwords(self) -> None:
+        result = generate_passwords(PasswordRequest(length=10, no_symbols=True, group=4, group_pad="="))
+        self.assertRegex(result.outputs[0], r"^[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{2}==$")
+
+    def test_password_service_warns_about_weak_settings_only(self) -> None:
+        weak = (
+            PasswordRequest(length=8),
+            PasswordRequest(format="sha512", entropy_bytes=1),
+            PasswordRequest(length=74, charset="ab"),
+        )
+        strong = (
+            PasswordRequest(),
+            PasswordRequest(format="uuid"),
+            PasswordRequest(format="bip39", words=12),
+            PasswordRequest(length=75, charset="ab"),
+        )
+        for request in weak:
+            with self.subTest(request=request):
+                self.assertEqual(len(generate_passwords(request).warnings), 1)
+        for request in strong:
+            with self.subTest(request=request):
+                self.assertEqual(generate_passwords(request).warnings, ())
+
     def test_password_service_max_entropy_preset(self) -> None:
         result = generate_passwords(
             PasswordRequest(
@@ -208,7 +250,7 @@ class ServiceLayerTests(unittest.TestCase):
         self.assertEqual(request.pool_scale, 4)
         self.assertEqual(request.initials_weight, 0.0)
 
-    def test_username_service_is_stream_only_and_never_touches_state_files(self) -> None:
+    def test_username_service_returns_requested_count_for_reddit(self) -> None:
         request = UsernameRequest(
             count=2,
             min_len=5,
@@ -218,7 +260,39 @@ class ServiceLayerTests(unittest.TestCase):
         result = generate_usernames(request)
         self.assertEqual(len(result.records), 2)
 
-    def test_stream_mode_block_tokens_does_not_misreport_token_saturation(self) -> None:
+    def test_usernames_carry_no_generator_fingerprint(self) -> None:
+        # A per-username counter tag used to add a lone character ("s-", "_f") to every output.
+        # The schemes alone produce one in roughly 5% of usernames, so 15% leaves ample margin.
+        lone_character = re.compile(r"(^|[._-])[A-Za-z0-9]([._-]|$)")
+        for profile in ("generic", "reddit", "x", "github", "discord"):
+            with self.subTest(profile=profile):
+                hits = sum(
+                    bool(lone_character.search(generate_usernames(UsernameRequest(count=1, profile=profile)).records[0].username))
+                    for _ in range(400)
+                )
+                self.assertLess(hits, 60)
+
+    def test_username_batches_never_repeat(self) -> None:
+        # Small length window so candidate collisions really happen and must be rejected.
+        result = generate_usernames(
+            UsernameRequest(count=400, min_len=3, max_len=5, profile="reddit", block_tokens=False)
+        )
+        names = [record.username.lower() for record in result.records]
+        self.assertEqual(len(set(names)), len(names))
+
+    def test_usernames_do_not_pile_up_at_the_length_limit(self) -> None:
+        # Cutting long names to fit used to put about 45% of them at exactly max_len.
+        at_limit = sum(
+            len(generate_usernames(UsernameRequest(count=1, profile="reddit")).records[0].username) == 16
+            for _ in range(600)
+        )
+        self.assertLess(at_limit, 150)
+
+    def test_short_username_batches_are_not_starved_by_long_schemes(self) -> None:
+        result = generate_usernames(UsernameRequest(count=20, min_len=3, max_len=6, profile="reddit"))
+        self.assertEqual(len(result.records), 20)
+
+    def test_impossible_constraints_do_not_misreport_token_saturation(self) -> None:
         impossible_prefixes = tuple(string.ascii_lowercase + string.digits)
         request = UsernameRequest(
             count=1,
@@ -230,7 +304,7 @@ class ServiceLayerTests(unittest.TestCase):
         with self.assertRaises(ValueError) as ctx:
             generate_usernames(request)
         msg = str(ctx.exception)
-        self.assertIn("Failed to generate a stream-unique username", msg)
+        self.assertIn("Failed to generate a unique username", msg)
         self.assertNotIn("Token-block saturation reached", msg)
 
     def test_token_specific_runtime_maps_to_saturation_message(self) -> None:
@@ -252,7 +326,7 @@ class ServiceLayerTests(unittest.TestCase):
         with (
             patch("usnpw.core.username_service.username_lexicon.build_run_pools", return_value=pools),
             patch(
-                "usnpw.core.username_service.username_generation.generate_stream_unique",
+                "usnpw.core.username_service.username_generation.generate_unique",
                 side_effect=RuntimeError("Token-block candidate space exhausted within attempt budget."),
             ),
         ):
@@ -277,47 +351,13 @@ class ServiceLayerTests(unittest.TestCase):
 
         captured_scheme_names: list[list[str]] = []
 
-        def _fake_stream_unique(  # type: ignore[no-untyped-def]
-            *,
-            stream_key,
-            stream_tag_map,
-            stream_counter,
-            token_blacklist,
-            max_len,
-            min_len,
-            policy,
-            disallow_prefixes,
-            disallow_substrings,
-            state,
-            schemes,
-            pools,
-            history_n,
-            block_tokens,
-            attempts=2000,
-            existing_username_keys=None,
-        ):
-            del (
-                stream_key,
-                stream_tag_map,
-                token_blacklist,
-                max_len,
-                min_len,
-                policy,
-                disallow_prefixes,
-                disallow_substrings,
-                state,
-                pools,
-                history_n,
-                block_tokens,
-                attempts,
-                existing_username_keys,
-            )
-            captured_scheme_names.append([s.name for s in schemes])
-            return "kekoabc", "pseudoword_pair", "", "lower", {"keko"}, stream_counter + 1
+        def _fake_generate_unique(**kwargs):  # type: ignore[no-untyped-def]
+            captured_scheme_names.append([s.name for s in kwargs["schemes"]])
+            return "kekoabc", "pseudoword_pair", "", "lower", {"keko"}
 
         with (
             patch("usnpw.core.username_service.username_lexicon.build_run_pools", return_value=pools),
-            patch("usnpw.core.username_service.username_generation.generate_stream_unique", side_effect=_fake_stream_unique),
+            patch("usnpw.core.username_service.username_generation.generate_unique", side_effect=_fake_generate_unique),
         ):
             result = generate_usernames(request)
         self.assertEqual(len(result.records), 1)
@@ -355,7 +395,7 @@ class ServiceLayerTests(unittest.TestCase):
             block_tokens=False,
         )
         with patch(
-            "usnpw.core.username_service.username_generation.generate_stream_unique",
+            "usnpw.core.username_service.username_generation.generate_unique",
             side_effect=RuntimeError("Token-block candidate space exhausted within attempt budget."),
         ):
             with self.assertRaisesRegex(ValueError, "Token-block candidate space exhausted"):

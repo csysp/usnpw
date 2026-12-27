@@ -28,3 +28,9 @@ env/
 # OS junk
 .DS_Store
 Thumbs.db
+
+# Rust build output
+/target/
+
+# Bills of materials, written by cargo cyclonedx
+*.cdx.json

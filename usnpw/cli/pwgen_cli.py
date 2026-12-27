@@ -99,6 +99,8 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         print(format_error_text(exc), file=sys.stderr)
         return 2
+    for warning in result.warnings:
+        print(f"warning: {warning}", file=sys.stderr)
     for line in result.as_lines(show_meta=args.show_meta):
         print(line)
     return 0

@@ -1,111 +1,152 @@
-# <p align="center"> usnpw </p>
+# usnpw
 
 [![CI Matrix](https://github.com/csysp/usnpw/actions/workflows/ci-matrix.yml/badge.svg)](https://github.com/csysp/usnpw/actions/workflows/ci-matrix.yml)
 [![CodeQL](https://github.com/csysp/usnpw/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/csysp/usnpw/actions/workflows/github-code-scanning/codeql)
-[![Release Artifacts](https://github.com/csysp/usnpw/actions/workflows/release-artifacts.yml/badge.svg)](https://github.com/csysp/usnpw/actions/workflows/release-artifacts.yml)
+[![Release](https://github.com/csysp/usnpw/actions/workflows/release-artifacts.yml/badge.svg)](https://github.com/csysp/usnpw/actions/workflows/release-artifacts.yml)
 
-usnpw is a local only CLI for private credential generation.
-Designed around proven OS CSPRNG for strong password/secret generation and it also includes a profile-aware, anti-fingerprint username generator. 
-Hardened by default it is single-user CLI only, stdlib-only, no API server, no GUI, no telemetry, no background network services.
-FOSS and easily extensible this tool can greatly increase time saved in iterative testing situations, as well as general use on the internet.
+usnpw is a private, offline command that creates **usernames** and **passwords** on your own computer. Type `usnpw` and it prints one of each. It has no account, no telemetry and no background service, and it opens no network connection.
 
-It does what it says on the box... type usnpw into your terminal and it prints a username and password! How nice is that?
+![Three layers: your system at the bottom supplies the randomness, usnpw in the middle checks and builds, you at the top receive the login](docs/img/banner.svg)
 
-## Usage Examples (Once Installed)
-```powershell
-# Instant Username + Password
+## Documentation
+
+Start with setup, then read what you need.
+
+- **Start:** [setup](docs/SETUP.md)
+- **Use:** [advanced usage](docs/ADVANCED_USAGE.md), [JSON output](docs/JSON_OUTPUT.md), [encrypted export](docs/ENCRYPTED_EXPORT.md), [desktop app](docs/DESKTOP_APP.md), [AI agents](docs/AI_AGENTS.md)
+- **Architecture:** [architecture](docs/ARCHITECTURE.md), [threat model](THREAT_MODEL.md)
+- **Maintain:** [performance](docs/PERFORMANCE.md), [release signing](docs/RELEASE_SIGNING.md), [contributing](CONTRIBUTING.md), [security policy](SECURITY.md)
+
+## Two versions of the command
+
+usnpw is moving from Python to Rust. Both versions install a command called `usnpw`, and the Rust one keeps the Python commands and flags.
+
+| | Python | Rust (in development) |
+|---|---|---|
+| Passwords, tokens and mnemonics | yes | yes |
+| Usernames for a platform | yes | yes |
+| Login for one platform (`pair`) and passphrases | no | yes |
+| JSON, clipboard copy, shell completions | no | yes |
+| Encrypted export | no | yes |
+| Server for AI agents | no | yes |
+| Published downloads | Windows only, up to v0.1.2 | from version 0.2.0 |
+
+> **Note:** the latest download, v0.1.2, is older than this source. Its usernames carry a short marker that can give them away as made by usnpw, and its `--format bip39` does not work. Both are fixed here, so build from source until version 0.2.0 is out.
+
+Learn more: [Setup](docs/SETUP.md)
+
+## Quick start
+
+With [Rust](https://rustup.rs) installed, run this in a clone of the repo:
+
+```bash
+cargo install --locked --path crates/usnpw-cli
+```
+
+Then ask for a login, for passwords or for usernames:
+
+```bash
 usnpw
-
-# Passwords
 usnpw -n 5 -l 24
-
-# Passwords with estimated entropy metadata
-usnpw -n 5 -l 24 --show-meta
-
-# Usernames (hardened defaults)
 usnpw username -n 20 --profile reddit
+```
 
-# Higher throughput (allows token reuse)
+Learn more: [building the Python version](docs/SETUP.md#build-the-python-version)
+
+## Passwords from the system's random source
+
+Every password is drawn from the random source of your operating system, and nothing else is used if that fails. The default is 20 characters, about 128 bits. If your settings give a secret that can be guessed, under 75 bits, usnpw still prints it but warns you.
+
+```bash
+usnpw -n 5 -l 24 --show-meta
+usnpw passphrase
+```
+
+Learn more: [Advanced usage](docs/ADVANCED_USAGE.md)
+
+## Usernames that fit a platform
+
+A **profile** holds the username rules of one platform: length, letter case and punctuation. The names carry no counter or tag, and within one batch they share no words unless you allow it. usnpw is offline, so it cannot tell you whether a name is taken.
+
+```bash
 usnpw username -n 200 --profile reddit --allow-token-reuse
-*
-# Check advanced use for detailed runbook
+usnpw pair --profile github --every-class
 ```
 
-## Supported Username Profiles (Create git issue to request new profiles)
-`generic`, `reddit`, `x`, `github`, `discord`, `facebook`, `linkedin`, `instagram`, `pinterest`, `snapchat`, `telegram`, `tiktok`, `douyin`, `vk`, `youtube`
+Profiles: `generic`, `reddit`, `x`, `github`, `discord`, `facebook`, `linkedin`, `instagram`, `pinterest`, `snapchat`, `telegram`, `tiktok`, `douyin`, `vk`, `youtube`. To ask for another one, open an [issue](https://github.com/csysp/usnpw/issues).
 
-## Quick Start (Python SC only)
-```powershell
-# Windows (PowerShell)
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-py -m pip install pyinstaller==6.16.0
-py .\tools\release.py preflight
-py .\tools\release.py binaries
-py .\tools\release.py install-cli
-usnpw --help
-```
+Learn more: [the rules of each profile](docs/ADVANCED_USAGE.md#profile)
+
+## Copy without showing
+
+With `--copy` the password goes to the clipboard and never to the screen. The clipboard is cleared after 45 seconds, or at once if you press Ctrl+C.
 
 ```bash
-# Linux/macOS (bash/zsh)
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install pyinstaller==6.16.0
-python3 ./tools/release.py preflight
-python3 ./tools/release.py binaries
-python3 ./tools/release.py install-cli
-usnpw --help
+usnpw --copy
 ```
 
+## Save to an encrypted file
 
-## Core Entrypoints
-| Path | Purpose |
-|---|---|
-| `usnpw` | Installed CLI command |
-| `usnpw/cli/usnpw_cli.py` | Unified CLI router |
-| `usnpw/core/*` | Shared generation services |
-
-## Development
-```powershell
-py -m pip install pyinstaller==6.16.0
-py .\tools\release.py preflight
-py .\tools\release.py binaries
-py .\tools\release.py install-cli
-```
+`--export` writes the result to a new file that only a passphrase opens. Lose the passphrase and the file cannot be opened again.
 
 ```bash
-python3 -m pip install pyinstaller==6.16.0
-python3 ./tools/release.py preflight
-python3 ./tools/release.py binaries
-python3 ./tools/release.py install-cli
+usnpw pair --profile github --export github.age
+usnpw decrypt github.age
 ```
 
-Build note: `tools/release.py` enforces `pyinstaller==6.16.0` for local binary builds.
-Default binary builds emit both:
-- `usnpw-<platform>-cli` (`.exe` on Windows)
-- `usnpw-<platform>-installer` (`.exe` on Windows)
+Learn more: [Encrypted export](docs/ENCRYPTED_EXPORT.md)
 
-Run `python tools/release.py bundle` to package distributable assets into `dist/release`:
-- Windows: `usnpw-<platform>-*.exe`
-- Linux/macOS: `usnpw-<platform>-*.tar.gz` (preserves executable mode when extracted)
+## Logins for an AI agent
 
-Installer binary usage (host-native):
-- Windows: `.\dist\bin\usnpw-windows-installer.exe`
-- Linux: `./dist/bin/usnpw-linux-installer`
-- macOS: `./dist/bin/usnpw-macos-installer`
-- Optional: pass `--no-path-update` to skip persistent PATH updates.
-- Installer binaries embed the matching host CLI payload and can install without a separate `--artifact`.
+`usnpw mcp` lets an AI agent create a login for you. The agent gets the username. The password goes to your clipboard or to a private folder, and never into the agent's reply.
 
-Published Linux/macOS release assets:
-- Extract first: `tar -xzf usnpw-<platform>-installer.tar.gz`
-- Run installer: `./usnpw-<platform>-installer`
+```bash
+usnpw mcp
+```
 
-Iterative uninstall helper:
-- Windows: `py .\tools\uninstall_cli.py`
-- Linux/macOS: `python3 ./tools/uninstall_cli.py`
+Learn more: [AI agents](docs/AI_AGENTS.md)
 
-RNG health probe:
-- `py .\tools\rng_health_probe.py`
+## What is not protected
+
+usnpw cannot help in these cases:
+
+- **A computer that has been taken over.** Malware, a keylogger or a memory scraper can read what usnpw makes.
+- **The terminal.** A printed password stays in the scrollback, and in any log of the session.
+- **The clipboard.** While a password is on it, any program running as you can read it. Clipboard managers may ignore the request to skip it.
+- **An agent with its own access.** One that can read your clipboard or files, for example through a shell tool, can read a delivered password.
+- **A stolen export file.** Whoever has a copy can guess its passphrase without limit.
+- **The memory of the Python version.** It cannot wipe a password from memory. The Rust version wipes the buffers it owns, but not copies made by the terminal, the clipboard or the CPU stack.
+
+Learn more: [Threat model](THREAT_MODEL.md)
+
+## Layout
+
+```
+usnpw/                     the Python version, standard library only
+  cli/                     flags and commands
+  core/                    checks and generators
+crates/usnpw-core/         the Rust generators; prints nothing, reads no files
+crates/usnpw-export/       encrypts and opens export files
+crates/usnpw-clipboard/    clipboard copies that clear themselves
+crates/usnpw-cli/          the Rust command and agent server
+crates/usnpw-app/          the desktop app
+packaging/                 installers, packages and signing of the Rust version
+tools/release.py           checks, builds, packages and installs the Python version
+tests/                     tests of the Python version
+docs/                      these pages; pictures in docs/img/
+```
+
+## Running the tests
+
+```bash
+python3 -m unittest discover -s tests
+cargo test --workspace --locked
+```
+
+One Rust test runs the examples in this file and in three of the pages, so an example that stops working fails the suite. Examples that need a clipboard, a passphrase or an agent are left out.
+
+Learn more: [Contributing](CONTRIBUTING.md)
 
 ## License
-This project is licensed under GNU GPLv3 (`GPL-3.0-only`). See `LICENSE`.
+
+This project is licensed under GNU GPLv3 (`GPL-3.0-only`). See [`LICENSE`](LICENSE).

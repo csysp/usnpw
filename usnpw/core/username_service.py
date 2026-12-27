@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import os
-
 from usnpw.core import username_generation, username_lexicon, username_policies, username_schemes
-from usnpw.core import username_stream_state, username_uniqueness
+from usnpw.core import username_uniqueness
 from usnpw.core.models import (
     USERNAME_DEFAULT_HISTORY,
     USERNAME_DEFAULT_INITIALS_WEIGHT,
@@ -186,12 +184,7 @@ def generate_usernames(request: UsernameRequest) -> UsernameResult:
             )
         token_bucket, remaining_token_budget = _token_pool_index(pools)
 
-    stream_root_secret = os.urandom(32)
-    stream_key = username_stream_state.derive_stream_profile_key(stream_root_secret, request.profile)
-    stream_tag_map = username_stream_state.derive_stream_tag_map(stream_key)
-    stream_counter = 0
-    stream_username_keys: set[str] = set()
-
+    emitted_keys: set[str] = set()
     records: list[UsernameRecord] = []
     for _ in range(request.count):
         iteration_schemes = schemes
@@ -206,17 +199,8 @@ def generate_usernames(request: UsernameRequest) -> UsernameResult:
                     )
                 )
         try:
-            (
-                username,
-                scheme_name,
-                sep_used,
-                case_style_used,
-                used_tokens,
-                stream_counter,
-            ) = username_generation.generate_stream_unique(
-                stream_key=stream_key,
-                stream_tag_map=stream_tag_map,
-                stream_counter=stream_counter,
+            username, scheme_name, sep_used, case_style_used, used_tokens = username_generation.generate_unique(
+                username_blacklist_keys=emitted_keys,
                 token_blacklist=token_blacklist,
                 max_len=effective_max_len,
                 min_len=effective_min_len,
@@ -228,7 +212,6 @@ def generate_usernames(request: UsernameRequest) -> UsernameResult:
                 pools=pools,
                 history_n=history_n,
                 block_tokens=request.block_tokens,
-                existing_username_keys=stream_username_keys,
             )
         except RuntimeError as exc:
             raise _generation_error(
@@ -239,6 +222,9 @@ def generate_usernames(request: UsernameRequest) -> UsernameResult:
                 exc=exc,
             ) from exc
 
+        emitted_keys.add(
+            username_generation.normalize_username_key(username, case_insensitive=policy.case_insensitive)
+        )
         records.append(
             UsernameRecord(
                 username=username,

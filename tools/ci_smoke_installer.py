@@ -127,6 +127,13 @@ def _run_installer_smoke() -> None:
         help_proc = subprocess.run([str(expected_binary), "--help"], cwd=ROOT, env=env)
         if help_proc.returncode != 0:
             raise RuntimeError(f"installed CLI help check failed with exit code {help_proc.returncode}")
+
+        # Needs the bundled wordlist. Never print the output: it is a generated secret.
+        bip39_proc = subprocess.run(
+            [str(expected_binary), "--format", "bip39"], cwd=ROOT, env=env, stdout=subprocess.PIPE, text=True
+        )
+        if bip39_proc.returncode != 0 or len(bip39_proc.stdout.split()) != 24:
+            raise RuntimeError(f"installed CLI bip39 check failed with exit code {bip39_proc.returncode}")
     finally:
         if runtime_tmp is not None:
             shutil.rmtree(runtime_tmp, ignore_errors=True)
