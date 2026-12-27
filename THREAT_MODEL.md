@@ -1,10 +1,11 @@
-# Threat Model
+# Threat model
 
 Last updated: 2026-12-27
 
 This threat model covers the reduced USnPw scope: local, offline, single-user CLI credential generation.
 
 ## Scope
+
 - CLI entrypoints:
   - `usnpw/__main__.py`
   - `usnpw/cli/usnpw_cli.py`
@@ -16,94 +17,66 @@ This threat model covers the reduced USnPw scope: local, offline, single-user CL
 - Encrypted export files, `crates/usnpw-export`
 
 Planned, and to be modelled here before each ships:
+
 - Desktop app: screen capture, and copies held by the window toolkit
 
 Out of scope:
+
 - HTTP API server
 - container deployment
 
-## Security Objectives
+## Security objectives
+
 1. Generate unpredictable secrets from OS CSPRNG.
 2. Generate usernames with anti-pattern checks and per-run uniqueness controls.
 3. Minimize recoverable local artifacts by default.
 4. Fail closed on invalid inputs and unsupported secure-state pathways.
-5. Avoid dependency and network attack surface (Python: standard library only. Rust: few, pinned dependencies.
-   Both: no telemetry, no background calls).
-6. Keep generated values in process memory only. The Rust core wipes the buffers it
-   owns when they are dropped. The Python tool cannot wipe strings, and neither can reach copies made by a terminal,
-   the clipboard, or the CPU stack.
+5. Avoid dependency and network attack surface (Python: standard library only. Rust: few, pinned dependencies. Both: no telemetry, no background calls).
+6. Keep generated values in process memory only. The Rust core wipes the buffers it owns when they are dropped. The Python tool cannot wipe strings, and neither can reach copies made by a terminal, the clipboard, or the CPU stack.
 
 ## Assets
+
 - Generated password outputs.
 - Generated username outputs.
 
-## Trust Boundaries
-1. Host boundary:
-   If host is compromised (malware, keylogger, memory scraper), outputs can be exposed.
-2. Operator boundary:
-   Unsafe CLI options can reduce privacy posture (for example `--allow-token-reuse`).
-3. Artifact boundary:
-   Terminal history, clipboard use, and manual file exports can leak sensitive data.
+## Trust boundaries
 
-4. Agent boundary:
-   An AI agent is not trusted. Its requests may be written by a web page or document it has read, and its transcript
-   may be stored or sent to a model provider.
+1. **Host boundary:** If host is compromised (malware, keylogger, memory scraper), outputs can be exposed.
+2. **Operator boundary:** Unsafe CLI options can reduce privacy posture (for example `--allow-token-reuse`).
+3. **Artifact boundary:** Terminal history, clipboard use, and manual file exports can leak sensitive data.
+4. **Agent boundary:** An AI agent is not trusted. Its requests may be written by a web page or document it has read, and its transcript may be stored or sent to a model provider.
 
-## Primary Threats
-1. Input abuse:
-   malformed or extreme inputs trying to trigger undefined behavior.
-2. Predictability drift:
-   repetitive username structures at high volume.
-3. Local artifact leakage:
-   accidental retention in shell/history/memory
-4. Dependency expansion:
-   additional third-party packages increasing supply-chain risk.
+## Primary threats
 
-5. Transcript retention:
-   a password returned to an agent would be stored wherever its conversation is stored.
-6. Prompt injection:
-   text the agent reads could make it reveal a password, choose a weak one, or flood the user with requests.
-
-7. Stolen export file:
-   whoever has a copy can guess passphrases offline, without limit, or change the file.
+1. **Input abuse:** malformed or extreme inputs trying to trigger undefined behavior.
+2. **Predictability drift:** repetitive username structures at high volume.
+3. **Local artifact leakage:** accidental retention in shell/history/memory
+4. **Dependency expansion:** additional third-party packages increasing supply-chain risk.
+5. **Transcript retention:** a password returned to an agent would be stored wherever its conversation is stored.
+6. **Prompt injection:** text the agent reads could make it reveal a password, choose a weak one, or flood the user with requests.
+7. **Stolen export file:** whoever has a copy can guess passphrases offline, without limit, or change the file.
 
 ## Mitigations
+
 1. Strict request validation with explicit errors.
-2. Hardened username defaults:
-   token blocking on, no-leading-digit on, anti-repeat tuning enabled.
-3. In-memory-only username uniqueness:
-   each run keeps a set of the usernames it has emitted and rejects repeats. Nothing is written to disk,
-   so separate runs do not know about each other.
-   Usernames carry no counter or tag. An earlier design added one, which made every username recognizable
-   as USnPw output. If no unique candidate is found within the attempt budget, generation fails with an error.
+2. **Hardened username defaults:** token blocking on, no-leading-digit on, anti-repeat tuning enabled.
+3. **In-memory-only username uniqueness:** each run keeps a set of the usernames it has emitted and rejects repeats. Nothing is written to disk, so separate runs do not know about each other. Usernames carry no counter or tag. An earlier design added one, which made every username recognizable as USnPw output. If no unique candidate is found within the attempt budget, generation fails with an error.
 4. Statically bounded generation attempts and deterministic fail messages.
-5. Release verification:
-   checksums and optional signed checksum sidecars.
+5. **Release verification:** checksums and optional signed checksum sidecars.
+6. **Agent server:** passwords are never placed in a reply, an error or a log. The person who starts the server chooses the clipboard or a private folder, and no request can change that. Unknown inputs are refused, secrets below 75 bits are refused, and calls are limited in size and rate. It opens no network socket.
+7. **Clipboard copy:** the entry asks clipboard history and cloud sync to skip it, and is cleared after a delay, on Ctrl+C, and when the agent server closes. Text copied later is left alone.
+8. **Encrypted export:** files use the published `age` format through its maintained library. Each passphrase guess costs 256 MiB of memory, passphrases under 12 characters are refused, and a generated one has 77 bits. Changed or shortened files are rejected before any contents are printed. Plaintext is never written to disk, existing files are never replaced, and on Unix only the owner can read the file.
 
-6. Agent server:
-   passwords are never placed in a reply, an error or a log. The person who starts the server chooses the clipboard or
-   a private folder, and no request can change that. Unknown inputs are refused, secrets below 75 bits are refused,
-   and calls are limited in size and rate. It opens no network socket.
-7. Clipboard copy:
-   the entry asks clipboard history and cloud sync to skip it, and is cleared after a delay, on Ctrl+C, and when
-   the agent server closes. Text copied later is left alone.
+## Residual risks
 
-8. Encrypted export:
-   files use the published `age` format through its maintained library. Each passphrase guess costs 256 MiB of memory,
-   passphrases under 12 characters are refused, and a generated one has 77 bits. Changed or shortened files are
-   rejected before any contents are printed. Plaintext is never written to disk, existing files are never replaced,
-   and on Unix only the owner can read the file.
-
-## Residual Risks
 1. Compromised endpoint can still exfiltrate generated data.
 2. Human operational mistakes (copy/paste, screen capture, shell logs) remain possible.
 3. Very large runs may require `--allow-token-reuse`, which reduces uniqueness quality.
 4. An agent with its own access to the clipboard or files, such as a shell tool, can read a delivered password.
-5. While a password is on the clipboard, any program running as the user can read it. Clipboard managers may ignore
-   the request to skip it, and a program that is killed outright cannot clear it on Windows or macOS.
-6. Files written by the agent server stay until the user deletes them. On Windows they take the folder's permissions,
-   so choose a folder that other accounts cannot read.
+5. While a password is on the clipboard, any program running as the user can read it. Clipboard managers may ignore the request to skip it, and a program that is killed outright cannot clear it on Windows or macOS.
+6. Files written by the agent server stay until the user deletes them. On Windows they take the folder's permissions, so choose a folder that other accounts cannot read.
 7. A long passphrase can still be a guessable one. Only its length is checked.
-8. An export reveals its approximate size, and its name and dates. Deleting one does not reliably erase it from an SSD
-   or a backup.
+8. An export reveals its approximate size, and its name and dates. Deleting one does not reliably erase it from an SSD or a backup.
 9. On Windows an export takes its folder's permissions, so another account may be able to copy the encrypted file.
+
+Learn more: [Architecture](docs/ARCHITECTURE.md), [AI agents](docs/AI_AGENTS.md), [Encrypted export](docs/ENCRYPTED_EXPORT.md)
