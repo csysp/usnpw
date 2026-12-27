@@ -96,7 +96,7 @@ Installer binary usage (host-native):
 - Optional: pass `--no-path-update` to skip persistent PATH updates.
 - Installer binaries embed the matching host CLI payload and can install without a separate `--artifact`.
 
-Published Linux/macOS release assets:
+Published downloads are currently Windows-only. On Linux and macOS, build from source as above. After `bundle`:
 - Extract first: `tar -xzf usnpw-<platform>-installer.tar.gz`
 - Run installer: `./usnpw-<platform>-installer`
 

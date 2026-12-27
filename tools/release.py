@@ -34,6 +34,7 @@ class BinaryTarget:
     windowed: bool = False
     hidden_imports: tuple[str, ...] = ()
     collect_submodules: tuple[str, ...] = ()
+    data_files: tuple[tuple[str, str], ...] = ()  # (path relative to ROOT, directory inside the bundle)
 
 
 BINARY_TARGETS: tuple[BinaryTarget, ...] = (
@@ -42,6 +43,7 @@ BINARY_TARGETS: tuple[BinaryTarget, ...] = (
         entrypoint="usnpw/cli/usnpw_cli.py",
         output_base="usnpw-{platform}-cli",
         collect_submodules=("usnpw.cli", "usnpw.core"),
+        data_files=(("usnpw/data/bip39_en.txt", "usnpw/data"),),
     ),
     BinaryTarget(
         key="installer",
@@ -256,6 +258,8 @@ def build_binaries(dist_dir: Path, target_keys: Sequence[str]) -> list[Path]:
             cmd.extend(["--hidden-import", hidden_import])
         for package_name in target.collect_submodules:
             cmd.extend(["--collect-submodules", package_name])
+        for source, bundle_dir in target.data_files:
+            cmd.extend(["--add-data", f"{ROOT / source}{_pyinstaller_data_separator()}{bundle_dir}"])
         if target.key == "installer":
             cli_artifact = _resolve_cli_artifact_for_installer(bin_dir=bin_dir, built_artifacts=built_artifacts)
             add_data = f"{cli_artifact}{_pyinstaller_data_separator()}."
