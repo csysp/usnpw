@@ -13,8 +13,9 @@ This threat model covers the reduced USnPw scope: local, offline, single-user CL
   - `usnpw/cli/opsec_username_cli.py`
 - Core modules under `usnpw/core/*`
 - The Rust core, `crates/usnpw-core`, which will replace the modules above
-- The Rust command, `crates/usnpw-cli`, including its clipboard copy and its AI agent server
+- The Rust command, `crates/usnpw-cli`, including its AI agent server
 - Encrypted export files, `crates/usnpw-export`
+- The desktop app, `crates/usnpw-app`, and the clipboard code it shares with the command, `crates/usnpw-clipboard`
 
 Planned, and to be modelled here before each ships:
 

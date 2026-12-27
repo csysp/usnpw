@@ -63,4 +63,4 @@ Learn more: [Threat model](../THREAT_MODEL.md)
 | Keeping the passphrase next to the file | Keeping it in your password manager |
 | Using exports as a password manager | Using them to move logins from one place to another: usnpw cannot search or edit them |
 
-Previous: [JSON output](JSON_OUTPUT.md) · Next: [AI agents](AI_AGENTS.md)
+Previous: [JSON output](JSON_OUTPUT.md) · Next: [Desktop app](DESKTOP_APP.md)

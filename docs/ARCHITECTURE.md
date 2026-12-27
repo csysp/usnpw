@@ -37,7 +37,7 @@ It uses the standard library only.
 
 > **Note:** the Rust version is in development.
 
-`crates/usnpw-core` will serve the command and a planned desktop app. It makes values and returns them. It never prints, reads files or opens connections.
+`crates/usnpw-core` serves the command and the desktop app. It makes values and returns them. It never prints, reads files or opens connections.
 
 | Path | What it does |
 |---|---|
@@ -59,9 +59,13 @@ It uses the standard library only.
 | `src/export.rs` | `--export`, `decrypt` and the passphrase prompts |
 | `src/mcp.rs` | the agent server; a secret leaves it only through its `Delivery` type, never through a reply |
 
-`crates/usnpw-export` encrypts and opens `age` files, and writes them so that no other file is replaced. The desktop app will use it too.
+`crates/usnpw-export` encrypts and opens `age` files, and writes them so that no other file is replaced. The desktop app uses it too.
 
-Learn more: [AI agents](AI_AGENTS.md), [Encrypted export](ENCRYPTED_EXPORT.md)
+`crates/usnpw-clipboard` clears copied secrets on a timer. For the desktop app it runs as a second process, which clears the clipboard even if the app is killed.
+
+`crates/usnpw-app` is the desktop app, built with Slint. A secret is not passed to the window until you show it.
+
+Learn more: [AI agents](AI_AGENTS.md), [Encrypted export](ENCRYPTED_EXPORT.md), [Desktop app](DESKTOP_APP.md)
 
 ## Where the versions differ
 

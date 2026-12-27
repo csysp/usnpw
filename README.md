@@ -13,7 +13,7 @@ usnpw is a private, offline command that creates **usernames** and **passwords**
 Start with setup, then read what you need.
 
 - **Start:** [setup](docs/SETUP.md)
-- **Use:** [advanced usage](docs/ADVANCED_USAGE.md), [JSON output](docs/JSON_OUTPUT.md), [encrypted export](docs/ENCRYPTED_EXPORT.md), [AI agents](docs/AI_AGENTS.md)
+- **Use:** [advanced usage](docs/ADVANCED_USAGE.md), [JSON output](docs/JSON_OUTPUT.md), [encrypted export](docs/ENCRYPTED_EXPORT.md), [desktop app](docs/DESKTOP_APP.md), [AI agents](docs/AI_AGENTS.md)
 - **Architecture:** [architecture](docs/ARCHITECTURE.md), [threat model](THREAT_MODEL.md)
 - **Maintain:** [performance](docs/PERFORMANCE.md), [release signing](docs/RELEASE_SIGNING.md), [contributing](CONTRIBUTING.md), [security policy](SECURITY.md)
 
@@ -127,7 +127,9 @@ usnpw/                     the Python version, standard library only
   core/                    checks and generators
 crates/usnpw-core/         the Rust generators; prints nothing, reads no files
 crates/usnpw-export/       encrypts and opens export files
-crates/usnpw-cli/          the Rust command, clipboard copy and agent server
+crates/usnpw-clipboard/    clipboard copies that clear themselves
+crates/usnpw-cli/          the Rust command and agent server
+crates/usnpw-app/          the desktop app
 tools/release.py           checks, builds, packages and installs the Python version
 tests/                     tests of the Python version
 docs/                      these pages; pictures in docs/img/

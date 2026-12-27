@@ -95,4 +95,4 @@ Learn more: [Threat model](../THREAT_MODEL.md)
 | Leaving the files in the folder | Saving the password, then deleting its file |
 | Asking for several passwords at once with the clipboard | Asking for one at a time, or using a folder: each password replaces the one before |
 
-Previous: [Encrypted export](ENCRYPTED_EXPORT.md) · Next: [Architecture](ARCHITECTURE.md)
+Previous: [Desktop app](DESKTOP_APP.md) · Next: [Architecture](ARCHITECTURE.md)
