@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 350" role="img" aria-label="The agent gets the username, and the password goes to the person by another way">
+<style>
+  text{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1c2127}
+  .t{font-size:14px;font-weight:600}.s{font-size:12px;fill:#5f6b7c}.l{font-size:12px;fill:#404854}
+  .box{fill:#fff;stroke:#8f99a8;stroke-width:1.5}.blue{fill:#eaf1ff;stroke:#2d6bd8}.green{fill:#e8f6ee;stroke:#1c7a4b}
+  .orange{fill:#fff3e0;stroke:#b4690e}.red{fill:#fdecea;stroke:#c23030}.area{fill:none;stroke:#abb3bf;stroke-dasharray:5 4}
+  .a{fill:none;stroke:#404854;stroke-width:1.5}.h{fill:#404854}
+  @media(prefers-color-scheme:dark){
+    text{fill:#e8ebef}.s{fill:#a7b0bd}.l{fill:#c5cbd3}.box{fill:#252a31;stroke:#738091}.blue{fill:#16294d;stroke:#6ea0f5}
+    .green{fill:#12352a;stroke:#4fc08d}.orange{fill:#3d2a10;stroke:#eba14a}.red{fill:#43201f;stroke:#f08a80}
+    .area{stroke:#5f6b7c}.a{stroke:#c5cbd3}.h{fill:#c5cbd3}}
+</style>
+<defs><marker id="agent-delivery-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="h" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="box orange" x="20" y="60" width="170" height="80" rx="6"/>
+<text class="t" x="105.0" y="89.0" text-anchor="middle">AI agent</text>
+<text class="s" x="105.0" y="106.0" text-anchor="middle">asks for a login</text>
+<text class="s" x="105.0" y="122.0" text-anchor="middle">not trusted</text>
+<rect class="box blue" x="400" y="60" width="200" height="80" rx="6"/>
+<text class="t" x="500.0" y="89.0" text-anchor="middle">usnpw mcp</text>
+<text class="s" x="500.0" y="106.0" text-anchor="middle">checks the request,</text>
+<text class="s" x="500.0" y="122.0" text-anchor="middle">makes the login</text>
+<polyline class="a" points="190,85 400,85" marker-end="url(#agent-delivery-arrow)"/>
+<text class="l" x="295" y="76" text-anchor="middle">platform, length</text>
+<polyline class="a" points="400,120 190,120" marker-end="url(#agent-delivery-arrow)"/>
+<text class="l" x="295" y="138" text-anchor="middle">username, strength, place</text>
+<rect class="box red" x="400" y="235" width="200" height="70" rx="6"/>
+<text class="t" x="500.0" y="267.0" text-anchor="middle">refused</text>
+<text class="s" x="500.0" y="284.0" text-anchor="middle">under 75 bits, or over a limit</text>
+<polyline class="a" points="500,140 500,235" marker-end="url(#agent-delivery-arrow)"/>
+<text class="l" x="510" y="192" text-anchor="start">does not fit</text>
+<rect class="box green" x="740" y="60" width="220" height="80" rx="6"/>
+<text class="t" x="850.0" y="89.0" text-anchor="middle">Clipboard or private folder</text>
+<text class="s" x="850.0" y="106.0" text-anchor="middle">you choose when you start it</text>
+<text class="s" x="850.0" y="122.0" text-anchor="middle">no request can change it</text>
+<polyline class="a" points="600,100 740,100" marker-end="url(#agent-delivery-arrow)"/>
+<text class="l" x="670" y="91" text-anchor="middle">the password</text>
+<rect class="box green" x="740" y="235" width="220" height="70" rx="6"/>
+<text class="t" x="850.0" y="267.0" text-anchor="middle">You</text>
+<text class="s" x="850.0" y="284.0" text-anchor="middle">save the password</text>
+<polyline class="a" points="850,140 850,235" marker-end="url(#agent-delivery-arrow)"/>
+<polyline class="a" stroke-dasharray="5 4" points="105,140 105,335 985,335 985,100 960,100" marker-end="url(#agent-delivery-arrow)"/>
+<text class="l" x="300" y="326" text-anchor="middle">not stopped: an agent with its own access, such as a shell tool</text>
+</svg>

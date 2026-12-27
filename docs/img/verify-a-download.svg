@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 190" role="img" aria-label="Three checks before you run a download">
+<style>
+  text{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1c2127}
+  .t{font-size:14px;font-weight:600}.s{font-size:12px;fill:#5f6b7c}.l{font-size:12px;fill:#404854}
+  .box{fill:#fff;stroke:#8f99a8;stroke-width:1.5}.blue{fill:#eaf1ff;stroke:#2d6bd8}.green{fill:#e8f6ee;stroke:#1c7a4b}
+  .orange{fill:#fff3e0;stroke:#b4690e}.red{fill:#fdecea;stroke:#c23030}.area{fill:none;stroke:#abb3bf;stroke-dasharray:5 4}
+  .a{fill:none;stroke:#404854;stroke-width:1.5}.h{fill:#404854}
+  @media(prefers-color-scheme:dark){
+    text{fill:#e8ebef}.s{fill:#a7b0bd}.l{fill:#c5cbd3}.box{fill:#252a31;stroke:#738091}.blue{fill:#16294d;stroke:#6ea0f5}
+    .green{fill:#12352a;stroke:#4fc08d}.orange{fill:#3d2a10;stroke:#eba14a}.red{fill:#43201f;stroke:#f08a80}
+    .area{stroke:#5f6b7c}.a{stroke:#c5cbd3}.h{fill:#c5cbd3}}
+</style>
+<defs><marker id="verify-a-download-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="h" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="box" x="20" y="30" width="190" height="80" rx="6"/>
+<text class="t" x="115.0" y="67.0" text-anchor="middle">The public key</text>
+<text class="s" x="115.0" y="84.0" text-anchor="middle">import it once</text>
+<rect class="box orange" x="265" y="30" width="190" height="80" rx="6"/>
+<text class="t" x="360.0" y="59.0" text-anchor="middle">The signature</text>
+<text class="s" x="360.0" y="76.0" text-anchor="middle">the key signed</text>
+<text class="s" x="360.0" y="92.0" text-anchor="middle">the checksum file</text>
+<rect class="box orange" x="510" y="30" width="190" height="80" rx="6"/>
+<text class="t" x="605.0" y="59.0" text-anchor="middle">The checksum</text>
+<text class="s" x="605.0" y="76.0" text-anchor="middle">the file is the one</text>
+<text class="s" x="605.0" y="92.0" text-anchor="middle">that was signed</text>
+<rect class="box green" x="755" y="30" width="190" height="80" rx="6"/>
+<text class="t" x="850.0" y="67.0" text-anchor="middle">Run it</text>
+<text class="s" x="850.0" y="84.0" text-anchor="middle">only if both hold</text>
+<polyline class="a" points="210,70 265,70" marker-end="url(#verify-a-download-arrow)"/>
+<polyline class="a" points="455,70 510,70" marker-end="url(#verify-a-download-arrow)"/>
+<polyline class="a" points="700,70 755,70" marker-end="url(#verify-a-download-arrow)"/>
+<text class="l" x="360" y="140" text-anchor="middle">BAD signature: stop</text>
+<text class="l" x="605" y="140" text-anchor="middle">a different sum: stop</text>
+</svg>
