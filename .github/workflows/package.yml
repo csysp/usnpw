@@ -62,9 +62,6 @@ jobs:
             target: x86_64-pc-windows-msvc
           - os: macos-latest
             target: aarch64-apple-darwin
-          # Built on ARM too: the Intel programs run there through Rosetta.
-          - os: macos-latest
-            target: x86_64-apple-darwin
           # The oldest system available, because programs built on it also run on newer ones.
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu

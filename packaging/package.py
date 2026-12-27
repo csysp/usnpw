@@ -25,7 +25,6 @@ VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package
 SYSTEMS = {
     "x86_64-pc-windows-msvc": "windows-x64",
     "aarch64-apple-darwin": "macos-arm64",
-    "x86_64-apple-darwin": "macos-x64",
     "x86_64-unknown-linux-gnu": "linux-x64",
     "aarch64-unknown-linux-gnu": "linux-arm64",
 }
