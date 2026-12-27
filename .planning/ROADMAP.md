@@ -12,6 +12,7 @@ Fix the defects in the Python tool so it is a trustworthy reference, move genera
 - [x] **Phase 4: Encrypted export** - Passphrase-encrypted files that work on every system
 - [x] **Phase 5: Desktop app** - A GUI on the same core
 - [ ] **Phase 6: Signed releases** - CLI and GUI packages for all three systems
+- [ ] **Phase 7: More downloads (0.2.1)** - Intel Macs, Windows on ARM, and direct links
 
 ## Phase Details
 
@@ -102,6 +103,23 @@ Plans:
 Plans:
 - [ ] 06-01: Packages, signing and dependency checks
 
+### Phase 7: More downloads (0.2.1)
+**Goal**: Everyone finds a ready-made download for their system
+**Depends on**: Phase 6
+**Requirements**: [REL-06, REL-07, REL-08, REL-09]
+**Success Criteria** (what must be TRUE):
+  1. One Mac download starts on Apple and Intel processors
+  2. Windows on ARM has an installer of its own
+  3. The README leads to the right file in one click
+  4. A release needs no more than two Apple chip Mac jobs
+**Plans**: 4 plans
+
+Plans:
+- [ ] 07-01: Quicker releases that need fewer Macs
+- [ ] 07-02: Intel Macs and Windows on ARM
+- [ ] 07-03: Downloads that are easy to find
+- [ ] 07-04: Release 0.2.1
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -112,3 +130,4 @@ Plans:
 | 4. Encrypted export | 1/1 | Complete | 2026-12-27 |
 | 5. Desktop app | 2/2 | Complete | 2026-12-27 |
 | 6. Signed releases | 0/1 | In progress | - |
+| 7. More downloads (0.2.1) | 0/4 | Not started | - |

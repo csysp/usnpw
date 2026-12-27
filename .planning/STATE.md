@@ -2,11 +2,11 @@
 gsd_state_version: '1.0'
 status: executing
 progress:
-  total_phases: 6
+  total_phases: 7
   completed_phases: 5
-  total_plans: 12
+  total_plans: 16
   completed_plans: 11
-  percent: 83
+  percent: 71
 ---
 
 # Project State
@@ -20,9 +20,9 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 
 ## Current Position
 
-Phase: 6 of 6 (Signed releases)
+Phase: 6 of 7 (Signed releases)
 Plan: 1 of 1 in current phase
-Status: Packages being tried in CI
+Status: Version 0.2.0 is being built for its draft release
 Last activity: 2026-12-27 — Phase 1 code complete; Phase 2 complete
 
 Progress: [███░░░░░░░] 33%
