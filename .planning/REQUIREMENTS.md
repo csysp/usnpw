@@ -62,7 +62,7 @@
 
 ### Release
 
-- [ ] **REL-01**: Tagged releases ship CLI and GUI for Windows x64, macOS arm64 and x64, and Linux x64 and arm64
+- [ ] **REL-01**: Tagged releases ship CLI and GUI for Windows x64, macOS arm64, and Linux x64 and arm64
 - [ ] **REL-02**: Artifacts have checksums, signatures, build provenance and an SBOM
 - [ ] **REL-03**: CI fails on vulnerable, unlicensed or unexpected dependencies, and actions are pinned by commit
 - [ ] **REL-04**: The signing key's fingerprint is published somewhere other than the release itself

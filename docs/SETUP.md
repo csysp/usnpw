@@ -96,7 +96,7 @@ Every download holds the command and the [desktop app](DESKTOP_APP.md), except o
 | Debian 12, Ubuntu 22.04 or newer | `usnpw-<version>-linux-x64.deb` | `sudo apt install ./usnpw-<version>-linux-x64.deb` |
 | Other Linux | `usnpw-<version>-linux-x64.tar.gz` | unpack it and copy the programs to a folder in your `PATH` |
 
-Macs with an Intel processor need `macos-x64`, and Linux on ARM needs `linux-arm64`.
+The Mac files need an Apple chip (M1 or newer). For a Mac with an Intel processor, [build from source](#build-the-rust-version). On Linux on ARM, take the files with `linux-arm64`.
 
 Check a file before you run it.
 
