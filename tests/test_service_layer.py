@@ -275,10 +275,22 @@ class ServiceLayerTests(unittest.TestCase):
     def test_username_batches_never_repeat(self) -> None:
         # Small length window so candidate collisions really happen and must be rejected.
         result = generate_usernames(
-            UsernameRequest(count=1500, min_len=3, max_len=4, profile="reddit", block_tokens=False)
+            UsernameRequest(count=400, min_len=3, max_len=5, profile="reddit", block_tokens=False)
         )
         names = [record.username.lower() for record in result.records]
         self.assertEqual(len(set(names)), len(names))
+
+    def test_usernames_do_not_pile_up_at_the_length_limit(self) -> None:
+        # Cutting long names to fit used to put about 45% of them at exactly max_len.
+        at_limit = sum(
+            len(generate_usernames(UsernameRequest(count=1, profile="reddit")).records[0].username) == 16
+            for _ in range(600)
+        )
+        self.assertLess(at_limit, 150)
+
+    def test_short_username_batches_are_not_starved_by_long_schemes(self) -> None:
+        result = generate_usernames(UsernameRequest(count=20, min_len=3, max_len=6, profile="reddit"))
+        self.assertEqual(len(result.records), 20)
 
     def test_impossible_constraints_do_not_misreport_token_saturation(self) -> None:
         impossible_prefixes = tuple(string.ascii_lowercase + string.digits)

@@ -46,7 +46,7 @@ class CoreSmokeTests(unittest.TestCase):
 
     def test_platform_normalization_telegram(self) -> None:
         policy = PLATFORM_POLICIES["telegram"]
-        out = normalize_for_platform("A!B.C__D-", policy=policy, max_len=32)
+        out = normalize_for_platform("A!B.C__D-", policy=policy)
         self.assertEqual(out, "abc_d")
 
     def test_generate_unique_rejects_empty_scheme_list(self) -> None:
@@ -120,7 +120,7 @@ class CoreSmokeTests(unittest.TestCase):
                 attempts=5,
             )
 
-    def _generate_fixed(self, *, used_keys: set[str], blocked_tokens: set[str]) -> str:
+    def _generate_fixed(self, *, used_keys: set[str], blocked_tokens: set[str], max_len: int = 16) -> str:
         def _fixed_builder(state, pools, history_n):  # type: ignore[no-untyped-def]
             del state, pools, history_n
             return "alpha_node", "_", "lower", {"alpha", "node"}
@@ -129,7 +129,7 @@ class CoreSmokeTests(unittest.TestCase):
         return username_generation.generate_unique(
             username_blacklist_keys=used_keys,
             token_blacklist=blocked_tokens,
-            max_len=16,
+            max_len=max_len,
             min_len=3,
             policy=PLATFORM_POLICIES["reddit"],
             disallow_prefixes=(),
@@ -146,6 +146,10 @@ class CoreSmokeTests(unittest.TestCase):
         self.assertEqual(self._generate_fixed(used_keys=set(), blocked_tokens=set()), "alpha_node")
         with self.assertRaisesRegex(RuntimeError, "Failed to generate a unique username"):
             self._generate_fixed(used_keys={"alpha_node"}, blocked_tokens=set())
+
+    def test_generate_unique_rejects_overlong_names_instead_of_cutting_them(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "Failed to generate a unique username"):
+            self._generate_fixed(used_keys=set(), blocked_tokens=set(), max_len=9)
 
     def test_generate_unique_reports_token_exhaustion(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "Token-block candidate space exhausted"):
@@ -227,7 +231,7 @@ class CoreSmokeTests(unittest.TestCase):
         )
         policy = PLATFORM_POLICIES["telegram"]
         self.assertEqual(
-            username_generation.normalize_for_platform("A!B.C__D-", policy=policy, max_len=32),
+            username_generation.normalize_for_platform("A!B.C__D-", policy=policy),
             "abc_d",
         )
 

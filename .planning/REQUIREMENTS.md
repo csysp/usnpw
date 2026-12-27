@@ -14,7 +14,7 @@
 - [x] **FIX-05**: `--group` applies to passwords instead of being silently ignored
 - [x] **FIX-06**: The user is warned on stderr when settings give a weak secret, including a hash of too few random bytes
 - [ ] **FIX-07**: CI builds and smoke-tests the CLI on Windows, macOS and Linux
-- [ ] **FIX-08**: Usernames are never cut mid-word and do not cluster at the maximum length
+- [x] **FIX-08**: Usernames are never cut mid-word and do not cluster at the maximum length
 
 ### Core
 
@@ -93,7 +93,7 @@
 | FIX-05 | Phase 1 | Complete |
 | FIX-06 | Phase 1 | Complete |
 | FIX-07 | Phase 1 | In Progress |
-| FIX-08 | Phase 1 | Pending |
+| FIX-08 | Phase 1 | Complete |
 | CORE-01 | Phase 2 | Pending |
 | CORE-02 | Phase 2 | Pending |
 | CORE-03 | Phase 2 | Pending |

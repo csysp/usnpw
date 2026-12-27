@@ -25,7 +25,7 @@
 | FIX-07 | Medium | README and release docs describe Linux and macOS downloads that CI has not built since `1a96fea`. | `.github/workflows/` |
 | FIX-08 | Medium | 36% to 45% of single usernames are cut mid-word at the length limit and 42% to 50% are exactly 16 characters (generic, reddit, github). Measured after FIX-01. | `username_generation.normalize_for_platform` |
 
-**Status, 2026-12-27:** FIX-01 to FIX-06 are fixed. FIX-07 is changed but unconfirmed on macOS and Windows. FIX-08 is open.
+**Status, 2026-12-27:** FIX-01 to FIX-06 and FIX-08 are fixed. FIX-07 is changed but unconfirmed on macOS and Windows.
 
 ## Other findings
 

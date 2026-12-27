@@ -2,7 +2,7 @@
 
 ## Overview
 
-Fix the defects in the Python tool so it is a trustworthy reference, move generation into one shared core, rebuild the CLI on it, add encrypted export, add the desktop app, then ship signed builds for all three systems. Phase 1 is worth doing whichever language follows. Phases 2 to 6 assume the owner approves the Rust port.
+Fix the defects in the Python tool so it is a trustworthy reference, move generation into one shared core, rebuild the CLI on it, add encrypted export, add the desktop app, then ship signed builds for all three systems. Phase 1 is worth doing whichever language follows. The owner approved the Rust port and Slint on 2026-12-27.
 
 ## Phases
 
@@ -31,7 +31,7 @@ Plans:
 - [x] 01-01: Remove the username stream tag
 - [x] 01-02: Repair password and BIP39 handling
 - [x] 01-03: Package the wordlist and restore three-system CI
-- [ ] 01-04: Stop cutting usernames off mid-word (not yet planned in detail)
+- [x] 01-04: Stop cutting usernames off mid-word
 
 ### Phase 2: Shared core
 **Goal**: One tested library generates everything
@@ -88,7 +88,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Fix the reference | 3/4 | In progress | - |
+| 1. Fix the reference | 4/4 | In progress | - |
 | 2. Shared core | 0/TBD | Not started | - |
 | 3. Command line and agents | 0/TBD | Not started | - |
 | 4. Encrypted export | 0/TBD | Not started | - |

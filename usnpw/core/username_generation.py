@@ -8,6 +8,8 @@ from usnpw.core import username_uniqueness as uniqueness
 from usnpw.core.username_policies import PlatformPolicy
 
 TOKEN_BLOCK_EXHAUSTION_ERROR = "Token-block candidate space exhausted within attempt budget."
+# Rejections in one call after which a scheme is assumed not to fit the constraints.
+SCHEME_REJECTION_LIMIT = 250
 UNIQUE_ATTEMPT_BUDGET_ERROR = (
     "Failed to generate a unique username within attempt budget. "
     "Try increasing --max-len, lowering --min-len, or relaxing constraints."
@@ -36,16 +38,13 @@ def _violates_disallow_filters(value: str, prefixes: Tuple[str, ...], subs: Tupl
     return False
 
 
-def normalize_for_platform(u: str, policy: PlatformPolicy, max_len: int) -> str:
+def normalize_for_platform(u: str, policy: PlatformPolicy) -> str:
+    """Apply platform character rules. Length is the caller's job: cutting a name leaves half a word."""
     if policy.lowercase:
         u = u.lower()
     u = policy.disallow_re.sub("", u)
     if policy.collapse_re:
         u = policy.collapse_re.sub(lambda m: m.group(0)[0], u)
-    if policy.trim_chars:
-        u = u.strip(policy.trim_chars)
-    u = u[:max_len]
-    # Truncation can expose trailing separators again (e.g., "name.part" -> "name.").
     if policy.trim_chars:
         u = u.strip(policy.trim_chars)
     return u
@@ -79,9 +78,17 @@ def generate_unique(
     prefixes, subs = _normalized_disallow_filters(policy, disallow_prefixes, disallow_substrings)
 
     saw_token_conflict = False
+    candidates = list(schemes)
+    picks: dict[str, int] = {}
 
     for _ in range(attempts):
-        scheme = schemes_mod.pick_scheme(state, schemes)
+        scheme = schemes_mod.pick_scheme(state, candidates)
+        # Scheme choice avoids recent schemes, so one that can never fit (three words in ten
+        # characters) would otherwise be picked forever while a workable scheme waits.
+        picks[scheme.name] = picks.get(scheme.name, 0) + 1
+        if picks[scheme.name] > SCHEME_REJECTION_LIMIT and len(candidates) > 1:
+            candidates.remove(scheme)
+            continue
         try:
             raw_u, sep_used, case_style_used, tokens_used = scheme.builder(state, pools, history_n)
         except IndexError as exc:
@@ -89,8 +96,8 @@ def generate_unique(
                 "Generator pools are empty for the selected scheme; cannot build username candidate."
             ) from exc
 
-        u = normalize_for_platform(raw_u, policy=policy, max_len=max_len)
-        if not u or len(u) < min_len:
+        u = normalize_for_platform(raw_u, policy=policy)
+        if not min_len <= len(u) <= max_len:
             continue
         if uniqueness.has_repeated_component_pattern(u, normalize_token=lexicon.normalize_token):
             continue

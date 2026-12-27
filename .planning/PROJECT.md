@@ -48,8 +48,8 @@ See REQUIREMENTS.md.
 |----------|-----------|---------|
 | Fix the Python defects before any port | The port is tested against Python; porting a defect would lock it in | ✓ Good |
 | Remove the username stream tag | It marks every username; the in-memory set already prevents duplicates | ✓ Good |
-| Port the core to Rust (proposed) | One core for CLI and GUI, wipeable buffers, small native binaries | — Pending, needs owner approval before Phase 2 |
-| Slint for the GUI (proposed) | GPL-3.0 option, no webview, secrets never enter a JavaScript heap | — Pending, confirm with a spike in Phase 5 |
+| Port the core to Rust | One core for CLI and GUI, wipeable buffers, small native binaries | Approved by owner 2026-12-27 |
+| Slint for the GUI | GPL-3.0 option, no webview, secrets never enter a JavaScript heap | Approved by owner 2026-12-27; packaging and screen-reader spike in Phase 5 |
 | Agents get secrets delivered elsewhere, not returned (proposed) | Anything returned to a model can persist in transcripts and logs | — Pending, owner to decide before Phase 3 |
 | `age` file format for encrypted export (proposed) | Published format that other tools can open; nothing home-made | — Pending |
 
