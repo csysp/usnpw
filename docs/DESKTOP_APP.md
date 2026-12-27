@@ -27,8 +27,8 @@ Learn more: [Encrypted export](ENCRYPTED_EXPORT.md)
 | Keys | Action |
 |---|---|
 | Tab, Shift+Tab | Move between controls |
-| Arrow keys | Change tab, choice or number |
-| Space or Enter | Press the button or box in focus |
+| Arrow keys | Move along the tabs, or change a choice or number |
+| Space or Enter | Open the tab in focus, or press the button or box |
 | Ctrl+G (Cmd+G on macOS) | Generate |
 | Ctrl+L (Cmd+L on macOS) | Clear everything |
 

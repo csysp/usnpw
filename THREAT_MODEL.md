@@ -17,10 +17,6 @@ This threat model covers the reduced USnPw scope: local, offline, single-user CL
 - Encrypted export files, `crates/usnpw-export`
 - The desktop app, `crates/usnpw-app`, and the clipboard code it shares with the command, `crates/usnpw-clipboard`
 
-Planned, and to be modelled here before each ships:
-
-- Desktop app: screen capture, and copies held by the window toolkit
-
 Out of scope:
 
 - HTTP API server
@@ -67,6 +63,7 @@ Out of scope:
 6. **Agent server:** passwords are never placed in a reply, an error or a log. The person who starts the server chooses the clipboard or a private folder, and no request can change that. Unknown inputs are refused, secrets below 75 bits are refused, and calls are limited in size and rate. It opens no network socket.
 7. **Clipboard copy:** the entry asks clipboard history and cloud sync to skip it, and is cleared after a delay, on Ctrl+C, and when the agent server closes. Text copied later is left alone.
 8. **Encrypted export:** files use the published `age` format through its maintained library. Each passphrase guess costs 256 MiB of memory, passphrases under 12 characters are refused, and a generated one has 77 bits. Changed or shortened files are rejected before any contents are printed. Plaintext is never written to disk, existing files are never replaced, and on Unix only the owner can read the file.
+9. **Desktop app:** a secret is not passed to the window until the user shows it. A second process holds the clipboard and clears it when the app ends for any reason. One action clears the results, the clipboard and every field, and work already running cannot bring results back.
 
 ## Residual risks
 
@@ -74,10 +71,12 @@ Out of scope:
 2. Human operational mistakes (copy/paste, screen capture, shell logs) remain possible.
 3. Very large runs may require `--allow-token-reuse`, which reduces uniqueness quality.
 4. An agent with its own access to the clipboard or files, such as a shell tool, can read a delivered password.
-5. While a password is on the clipboard, any program running as the user can read it. Clipboard managers may ignore the request to skip it, and a program that is killed outright cannot clear it on Windows or macOS.
+5. While a password is on the clipboard, any program running as the user can read it. Clipboard managers may ignore the request to skip it, and the `usnpw` command cannot clear it on Windows or macOS if it is killed outright.
 6. Files written by the agent server stay until the user deletes them. On Windows they take the folder's permissions, so choose a folder that other accounts cannot read.
 7. A long passphrase can still be a guessable one. Only its length is checked.
 8. An export reveals its approximate size, and its name and dates. Deleting one does not reliably erase it from an SSD or a backup.
 9. On Windows an export takes its folder's permissions, so another account may be able to copy the encrypted file.
+10. The window toolkit cannot wipe text. A secret shown in the desktop app, or a passphrase typed into it, may stay in memory until the app closes.
+11. The desktop app does not block screenshots or screen sharing.
 
 Learn more: [Architecture](docs/ARCHITECTURE.md), [AI agents](docs/AI_AGENTS.md), [Encrypted export](docs/ENCRYPTED_EXPORT.md)

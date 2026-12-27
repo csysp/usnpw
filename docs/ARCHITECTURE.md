@@ -55,7 +55,6 @@ It uses the standard library only.
 |---|---|
 | `src/args.rs`, `src/main.rs`, `src/output.rs` | flags, commands, text and JSON output |
 | `src/failure.rs` | errors with a fixed code and exit status |
-| `src/clipboard.rs` | copies a secret and clears it later |
 | `src/export.rs` | `--export`, `decrypt` and the passphrase prompts |
 | `src/mcp.rs` | the agent server; a secret leaves it only through its `Delivery` type, never through a reply |
 
