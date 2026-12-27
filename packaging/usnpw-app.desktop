@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=USnPw
+Comment=Make usernames and passwords offline
+Exec=usnpw-app
+Icon=usnpw-app
+Terminal=false
+Categories=Utility;Security;
+Keywords=password;username;passphrase;generator;
+StartupWMClass=usnpw-app

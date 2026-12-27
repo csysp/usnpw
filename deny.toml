@@ -1,0 +1,64 @@
+# What the Rust crates may depend on. Checked by `cargo deny check` in CI.
+
+[graph]
+# Only what is built for the systems we release for.
+targets = [
+    "x86_64-pc-windows-msvc",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+]
+
+[advisories]
+yanked = "deny"
+# An exception that is no longer needed fails the check, so that it gets removed.
+unused-ignored-advisory = "deny"
+
+[[advisories.ignore]]
+id = "RUSTSEC-2026-0724"
+reason = """
+Another program of the same user can cut the desktop app off from D-Bus on Linux. The app then loses its screen reader \
+connection and file dialogs until it restarts. Nothing can be read or changed. Only zbus 6.9.0 has the fix, and Slint \
+1.19 needs zbus 5. Update Slint once it moves on."""
+
+[licenses]
+# Each of these may be combined with GPL-3.0-only.
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "GPL-3.0-only",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Zlib",
+]
+
+[bans]
+# Two versions of a crate are untidy, not unsafe.
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+# Crates that open network connections. USnPw works offline.
+deny = [
+    "attohttpc",
+    "curl",
+    "h2",
+    "hyper",
+    "isahc",
+    "minreq",
+    "native-tls",
+    "openssl",
+    "quinn",
+    "reqwest",
+    "rustls",
+    "tokio",
+    "ureq",
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

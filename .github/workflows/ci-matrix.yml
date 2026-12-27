@@ -24,10 +24,10 @@ jobs:
           - macos-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
 
@@ -46,7 +46,7 @@ jobs:
           - macos-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install what the desktop app needs (Linux)
         if: runner.os == 'Linux'
@@ -79,6 +79,27 @@ jobs:
         if: runner.os != 'Linux'
         run: cargo test -p usnpw-app --locked --test desktop -- --ignored --test-threads=1
 
+  dependencies:
+    name: Dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install cargo-deny
+        run: cargo install --locked cargo-deny@0.22.3
+
+      # Known vulnerabilities, licences, sources, and crates that could use the network. See deny.toml.
+      - name: Check the dependencies
+        run: cargo deny --locked check
+
+      - name: Check that every action is pinned to a commit
+        run: |
+          if grep -rnE '^\s*(- )?uses:' .github/workflows | grep -vE 'uses: (\./|[^@]+@[0-9a-f]{40}( |$))'; then
+            echo "::error::These actions are not pinned to a commit."
+            exit 1
+          fi
+
   binaries:
     name: Binaries (${{ matrix.os }})
     needs: preflight
@@ -92,10 +113,10 @@ jobs:
           - macos-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
 
@@ -114,7 +135,7 @@ jobs:
         run: python tools/release.py bundle
 
       - name: Upload binaries
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: usnpw-${{ matrix.os }}
           if-no-files-found: error

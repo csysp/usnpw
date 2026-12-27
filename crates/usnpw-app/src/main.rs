@@ -36,6 +36,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(run_helper(CLEAR_AFTER)?);
     }
     let app = App::new()?;
+    // Lets Linux desktops match the window to its launcher. Works only once Slint is running.
+    slint::set_xdg_app_id("usnpw-app")?;
     connect(&app);
     Ok(app.run()?)
 }
