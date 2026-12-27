@@ -3,10 +3,10 @@ gsd_state_version: '1.0'
 status: executing
 progress:
   total_phases: 6
-  completed_phases: 0
-  total_plans: 4
-  completed_plans: 3
-  percent: 0
+  completed_phases: 1
+  total_plans: 5
+  completed_plans: 5
+  percent: 33
 ---
 
 # Project State
@@ -16,22 +16,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-27)
 
 **Core value:** Every credential it emits is unpredictable, and no username reveals that USnPw made it.
-**Current focus:** Phase 1: Fix the reference
+**Current focus:** Phase 3: Command line and agents
 
 ## Current Position
 
-Phase: 1 of 6 (Fix the reference)
-Plan: 3 of 4 in current phase
-Status: In progress
-Last activity: 2026-12-27 — Plans 01-01 to 01-03 executed
+Phase: 3 of 6 (Command line and agents)
+Plan: not yet planned
+Status: Ready to plan
+Last activity: 2026-12-27 — Phase 1 code complete; Phase 2 complete
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 33%
 
 ## Accumulated Context
 
 ### Decisions
 
-- [Phase 1]: Remove the stream tag; keep duplicate prevention in memory
+- [Phase 2]: Rust core and Slint approved by the owner
+- [Phase 2]: Python stays as the reference until the Rust CLI replaces it
 
 ### Pending Todos
 
@@ -39,13 +40,12 @@ None yet.
 
 ### Blockers/Concerns
 
-- [Phase 1]: macOS and Windows builds need a CI run to confirm
-- [Phase 2]: The Rust port needs owner approval
+- [Phase 1]: macOS and Windows need a CI run to confirm, for Python binaries and Rust tests
 - [Phase 3]: Owner to decide how agents receive secrets
 - [Phase 6]: macOS notarization and Windows signing need paid certificates
 
 ## Session Continuity
 
 Last session: 2026-12-27
-Stopped at: 01-03 complete; 01-04 not yet planned
+Stopped at: 02-01 complete
 Resume file: None

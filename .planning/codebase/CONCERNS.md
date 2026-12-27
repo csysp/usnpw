@@ -8,7 +8,7 @@
 
 - **Keep the design and logic.** Randomness comes from `os.urandom` and `secrets`, with no bias, seeding or fallback found. The default password carries 128 bits. The service layer is clean.
 - **Fix the defects below** before anything is ported.
-- **Replace the runtime (proposed).** Python cannot reliably wipe a secret from memory, because strings are immutable and copied freely. One-file PyInstaller binaries unpack themselves to a temporary directory at each start. Neither makes generated secrets guessable.
+- **Replace the runtime (approved 2026-12-27).** Python cannot reliably wipe a secret from memory, because strings are immutable and copied freely. One-file PyInstaller binaries unpack themselves to a temporary directory at each start. Neither makes generated secrets guessable.
 
 "Enhanced crypto" therefore does not mean a better random generator. It means the parts that do not exist yet: encrypted export and memory hygiene.
 

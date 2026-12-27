@@ -18,11 +18,11 @@
 
 ### Core
 
-- [ ] **CORE-01**: One library provides all generation to both CLI and GUI
-- [ ] **CORE-02**: Deterministic encoders match the Python reference on shared test vectors
-- [ ] **CORE-03**: Random selection is unbiased, checked by statistical tests with an injected RNG
-- [ ] **CORE-04**: Secret buffers owned by the core are wiped when dropped
-- [ ] **CORE-05**: Reported strength is the generator's entropy, separate from any pattern score
+- [x] **CORE-01**: One library provides all generation to both CLI and GUI
+- [x] **CORE-02**: Deterministic encoders match the Python reference on shared test vectors
+- [x] **CORE-03**: Random selection is unbiased, checked by statistical tests with an injected RNG
+- [x] **CORE-04**: Secret buffers owned by the core are wiped when dropped
+- [x] **CORE-05**: Reported strength is the generator's entropy, separate from any pattern score
 
 ### Command line
 
@@ -94,11 +94,11 @@
 | FIX-06 | Phase 1 | Complete |
 | FIX-07 | Phase 1 | In Progress |
 | FIX-08 | Phase 1 | Complete |
-| CORE-01 | Phase 2 | Pending |
-| CORE-02 | Phase 2 | Pending |
-| CORE-03 | Phase 2 | Pending |
-| CORE-04 | Phase 2 | Pending |
-| CORE-05 | Phase 2 | Pending |
+| CORE-01 | Phase 2 | Complete |
+| CORE-02 | Phase 2 | Complete |
+| CORE-03 | Phase 2 | Complete |
+| CORE-04 | Phase 2 | Complete |
+| CORE-05 | Phase 2 | Complete |
 | CLI-01 | Phase 3 | Pending |
 | CLI-02 | Phase 3 | Pending |
 | CLI-03 | Phase 3 | Pending |

@@ -12,9 +12,15 @@ This threat model covers the reduced USnPw scope: local, offline, single-user CL
   - `usnpw/cli/opsec_username_cli.py`
 - Core modules under `usnpw/core/*`
 
+- The Rust core, `crates/usnpw-core`, which will replace the modules above
+
+Planned, and to be modelled here before each ships:
+- Desktop app: clipboard, screen capture, and copies held by the window toolkit
+- AI agent tool server over stdio: prompt injection, and secrets retained in transcripts
+- Encrypted export: passphrase strength and file handling
+
 Out of scope:
-- API server
-- GUI
+- HTTP API server
 - container deployment
 
 ## Security Objectives
@@ -22,8 +28,11 @@ Out of scope:
 2. Generate usernames with anti-pattern checks and per-run uniqueness controls.
 3. Minimize recoverable local artifacts by default.
 4. Fail closed on invalid inputs and unsupported secure-state pathways.
-5. Avoid dependency and network attack surface (stdlib-only, no telemetry, no background calls).
-6. Keep generated values in process memory only. Memory is released to the OS on exit but is not wiped.
+5. Avoid dependency and network attack surface (Python: standard library only. Rust: few, pinned dependencies.
+   Both: no telemetry, no background calls).
+6. Keep generated values in process memory only. The Rust core wipes the buffers it
+   owns when they are dropped. The Python tool cannot wipe strings, and neither can reach copies made by a terminal,
+   the clipboard, or the CPU stack.
 
 ## Assets
 - Generated password outputs.

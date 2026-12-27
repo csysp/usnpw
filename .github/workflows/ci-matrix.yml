@@ -34,6 +34,30 @@ jobs:
       - name: Run preflight
         run: python tools/release.py preflight
 
+  rust:
+    name: Rust core (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # The runner's rustup installs the version pinned in rust-toolchain.toml.
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: Lint
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace --locked
+
   binaries:
     name: Binaries (${{ matrix.os }})
     needs: preflight

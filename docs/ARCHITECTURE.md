@@ -62,3 +62,16 @@ flowchart LR
 | `usnpw/core/username_policies.py` | Platform normalization policies |
 | `usnpw/core/username_uniqueness.py` | Token extraction and repeat checks |
 
+
+## Rust Core (in development)
+`crates/usnpw-core` will replace the Python core and serve both the CLI and the desktop app. It generates and returns values; it never prints, reads files or opens connections.
+
+| Path | Role |
+|---|---|
+| `src/random.rs` | Unbiased choices from the OS random source |
+| `src/secret.rs` | Text that is wiped when dropped and hidden from debug output |
+| `src/password.rs`, `src/encode.rs`, `src/bip39.rs` | Passwords, tokens, encodings and mnemonics |
+| `src/username.rs`, `src/schemes.rs`, `src/pools.rs`, `src/platform.rs` | Usernames |
+| `tests/vectors.tsv` | Expected results written by the Python reference (`tools/gen_vectors.py`) |
+
+Reported strength is the generator's entropy. The Python tool's per-output pattern score is not carried over: a random generator's output is as strong as its settings, whatever one sample looks like.

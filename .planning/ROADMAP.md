@@ -7,7 +7,7 @@ Fix the defects in the Python tool so it is a trustworthy reference, move genera
 ## Phases
 
 - [ ] **Phase 1: Fix the reference** - Repair the verified defects in the Python tool
-- [ ] **Phase 2: Shared core** - One generation library, checked against the Python reference
+- [x] **Phase 2: Shared core** - One generation library, checked against the Python reference
 - [ ] **Phase 3: Command line and agents** - The CLI on the new core, AI tool use, and new generation features
 - [ ] **Phase 4: Encrypted export** - Passphrase-encrypted files that work on every system
 - [ ] **Phase 5: Desktop app** - A GUI on the same core
@@ -41,7 +41,10 @@ Plans:
   1. Encoder and BIP39 outputs match the Python reference and published vectors byte for byte
   2. Statistical tests show uniform selection and no username fingerprint above the reference rate
   3. The threat model and contribution rules state the new GUI scope and dependency policy
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [x] 02-01: Port the core to Rust and hold it to the reference
 
 ### Phase 3: Command line and agents
 **Goal**: People and AI agents can both drive the new CLI, without breaking existing use
@@ -89,7 +92,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Fix the reference | 4/4 | In progress | - |
-| 2. Shared core | 0/TBD | Not started | - |
+| 2. Shared core | 1/1 | Complete | 2026-12-27 |
 | 3. Command line and agents | 0/TBD | Not started | - |
 | 4. Encrypted export | 0/TBD | Not started | - |
 | 5. Desktop app | 0/TBD | Not started | - |
