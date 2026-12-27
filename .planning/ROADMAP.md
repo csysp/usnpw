@@ -10,7 +10,7 @@ Fix the defects in the Python tool so it is a trustworthy reference, move genera
 - [x] **Phase 2: Shared core** - One generation library, checked against the Python reference
 - [x] **Phase 3: Command line and agents** - The CLI on the new core, AI tool use, and new generation features
 - [x] **Phase 4: Encrypted export** - Passphrase-encrypted files that work on every system
-- [ ] **Phase 5: Desktop app** - A GUI on the same core
+- [x] **Phase 5: Desktop app** - A GUI on the same core
 - [ ] **Phase 6: Signed releases** - CLI and GUI packages for all three systems
 
 ## Phase Details
@@ -97,7 +97,10 @@ Plans:
   1. A tag produces installable CLI and GUI packages for every listed system
   2. A user can verify a download against a key fingerprint obtained elsewhere
   3. macOS and Windows open the app without a security block (needs paid signing certificates)
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 06-01: Packages, signing and dependency checks
 
 ## Progress
 
@@ -107,5 +110,5 @@ Plans:
 | 2. Shared core | 1/1 | Complete | 2026-12-27 |
 | 3. Command line and agents | 3/3 | Complete | 2026-12-27 |
 | 4. Encrypted export | 1/1 | Complete | 2026-12-27 |
-| 5. Desktop app | 2/2 | In progress | - |
-| 6. Signed releases | 0/TBD | Not started | - |
+| 5. Desktop app | 2/2 | Complete | 2026-12-27 |
+| 6. Signed releases | 0/1 | In progress | - |

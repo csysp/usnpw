@@ -1,64 +1,97 @@
 # Release signing
 
-Every published file comes with a **checksum**, and every checksum file with a **signature**. The checksum shows that a file arrived whole. The signature shows that the checksum was made with the release key. Do not use a release that is not signed.
+Every release comes with a list of **checksums**, and the list with a **signature**. The checksums show that the files arrived whole. The signature shows that the list was made with the release key. Do not use a release that is not signed.
 
 ![Import the public key, check the signature of the checksum file, compare the checksum of the download, and only then run it](img/verify-a-download.svg)
+
+> **Note:** this page describes releases from version 0.2.0, which is not out yet. Up to v0.1.2 each file has its own `.sha256` and `.sha256.asc` instead. The key is the same.
+
+## The release key
+
+```text
+D66F 46CD 542E 6394 33AC 825D C35F 65D0 66AF 9B56
+```
+
+Compare this fingerprint with the key you import. It is written here, in the [security policy](../SECURITY.md) and in the source code, so someone who can only replace a release cannot change it unnoticed.
+
+> **Note:** all of these are on GitHub. Whoever takes over the GitHub account could change them together.
 
 ## What is published
 
 | File | What it is |
 |---|---|
-| `<artifact>` | the program |
-| `<artifact>.sha256` | its SHA-256 checksum |
-| `<artifact>.sha256.asc` | the signature of the checksum file |
-| `usnpw-release-publickey.asc` | the public key that checks the signatures |
+| `usnpw-<version>-<system>...` | the programs |
+| `usnpw-<version>-sbom.tar.gz` | bills of materials: every package that each program contains |
+| `SHA256SUMS` | the checksums of all of these |
+| `SHA256SUMS.asc` | the signature of the checksums |
+| `usnpw-release-publickey.asc` | the public key |
 
-> **Note:** published downloads are the Python version, for Windows only.
-
-Learn more: [the downloads](SETUP.md#download-for-windows)
+Learn more: [the downloads](SETUP.md#download)
 
 ## Check a download
 
-Put the four files into one folder. The file names below are examples, with `usnpw-windows-cli.exe` as the artifact.
+Put your download, `SHA256SUMS`, `SHA256SUMS.asc` and `usnpw-release-publickey.asc` into one folder.
 
-1. Import the public key, once:
+1. Import the public key, once, and compare its fingerprint with the one above:
 
    ```bash
    gpg --import usnpw-release-publickey.asc
+   gpg --fingerprint D66F46CD542E639433AC825DC35F65D066AF9B56
    ```
 
-2. Check the signature of the checksum file. You should see `Good signature`:
+2. Check the signature. You should see `Good signature`:
 
    ```bash
-   gpg --verify usnpw-windows-cli.exe.sha256.asc usnpw-windows-cli.exe.sha256
+   gpg --verify SHA256SUMS.asc SHA256SUMS
    ```
 
-3. Compare the checksum of the program. In PowerShell the two sums must be the same, apart from upper and lower case:
+3. Compare the checksum. On Linux you should see `OK`:
+
+   ```bash
+   sha256sum --check --ignore-missing SHA256SUMS
+   ```
+
+   On macOS too:
+
+   ```bash
+   shasum -a 256 --check --ignore-missing SHA256SUMS
+   ```
+
+   In PowerShell the sum must be in the list, apart from upper and lower case:
 
    ```powershell
-   Get-FileHash usnpw-windows-cli.exe -Algorithm SHA256
-   Get-Content usnpw-windows-cli.exe.sha256
+   Get-FileHash usnpw-0.2.0-windows-x64-setup.exe
+   Get-Content SHA256SUMS
    ```
 
-   On Linux you should see `OK`:
+`gpg` also warns that the key is not certified. That means that you have not told it whose key it is. The fingerprint is what counts.
 
-   ```bash
-   sha256sum -c usnpw-windows-cli.exe.sha256
-   ```
+## Check where a file was built
 
-`gpg` also warns that the key is not certified. That means that you have not said yet whose key it is.
+GitHub records which workflow built each file, from which commit. With the [GitHub command](https://cli.github.com) you can check that record:
 
-> **Note:** the public key comes from the same place as the files. A good signature shows that they were signed with that key, not who holds it. Keep the key from your first download: a later release signed with another one deserves a question.
+```bash
+gh attestation verify usnpw-0.2.0-linux-x64.deb --repo csysp/usnpw
+```
 
-## How a release is signed
+## Make a release
 
-The workflow [`release-artifacts.yml`](../.github/workflows/release-artifacts.yml) runs when a version tag is pushed.
+1. Set the version in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, and merge both.
+2. Push a tag with the same version, for example `v0.2.0`. [`release-artifacts.yml`](../.github/workflows/release-artifacts.yml) starts.
+3. Wait for the **draft** release. Nobody else can see it yet.
+4. Download the files from the draft, check them as above and try them.
+5. Publish the draft on GitHub.
 
-1. The job `binaries` builds the programs on Windows, tries the installer and writes the checksums with `tools/release.py`.
-2. The job `sign` signs each checksum file and exports the public key. Both are in the workflow artifact `usnpw-signatures`.
-3. The job `publish-release` puts everything into the release.
+| Job | What it does |
+|---|---|
+| `check` | stops if the tag and `Cargo.toml` disagree |
+| `test` | runs all tests on Windows, macOS and Linux |
+| `package` | builds the packages, then installs and starts each one |
+| `release` | writes and signs the checksums, records where the files were built, and drafts the release |
 
-If one job fails, the next does not start. A run started by hand builds and signs but publishes only from a tag.
+If one job fails, no draft appears. The workflow never changes a release that exists already.
+
+To try the packages without a release, open a pull request that touches the code: [`package.yml`](../.github/workflows/package.yml) builds them and keeps them with the run.
 
 ## Secrets the workflow needs
 
@@ -66,5 +99,12 @@ If one job fails, the next does not start. A run started by hand builds and sign
 |---|---|---|
 | `USNPW_GPG_PRIVATE_KEY` | the private key, as ASCII-armored text | yes; without it the workflow fails |
 | `USNPW_GPG_PASSPHRASE` | the passphrase of the key | only if the key has one |
+
+Signing stops if the private key does not have the fingerprint in [`packaging/release-key-fingerprint.txt`](../packaging/release-key-fingerprint.txt). To change the key, change that file, this page and `SECURITY.md`.
+
+## What is not covered
+
+- **Windows and macOS do not know the key.** Both show a warning when you first open a download. Only paid certificates from Microsoft's partners and from Apple would change that.
+- **The key is kept in GitHub's secrets.** Whoever can change the workflows can sign with it.
 
 Previous: [Performance](PERFORMANCE.md)

@@ -2,7 +2,7 @@
 
 [![CI Matrix](https://github.com/csysp/usnpw/actions/workflows/ci-matrix.yml/badge.svg)](https://github.com/csysp/usnpw/actions/workflows/ci-matrix.yml)
 [![CodeQL](https://github.com/csysp/usnpw/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/csysp/usnpw/actions/workflows/github-code-scanning/codeql)
-[![Release Artifacts](https://github.com/csysp/usnpw/actions/workflows/release-artifacts.yml/badge.svg)](https://github.com/csysp/usnpw/actions/workflows/release-artifacts.yml)
+[![Release](https://github.com/csysp/usnpw/actions/workflows/release-artifacts.yml/badge.svg)](https://github.com/csysp/usnpw/actions/workflows/release-artifacts.yml)
 
 usnpw is a private, offline command that creates **usernames** and **passwords** on your own computer. Type `usnpw` and it prints one of each. It has no account, no telemetry and no background service, and it opens no network connection.
 
@@ -29,9 +29,9 @@ usnpw is moving from Python to Rust. Both versions install a command called `usn
 | JSON, clipboard copy, shell completions | no | yes |
 | Encrypted export | no | yes |
 | Server for AI agents | no | yes |
-| Published downloads | Windows only | none; build it from source |
+| Published downloads | Windows only, up to v0.1.2 | from version 0.2.0 |
 
-> **Note:** the latest download, v0.1.2, is older than this source. Its usernames carry a short marker that can give them away as made by usnpw, and its `--format bip39` does not work. Both are fixed here, so build from source until the next release.
+> **Note:** the latest download, v0.1.2, is older than this source. Its usernames carry a short marker that can give them away as made by usnpw, and its `--format bip39` does not work. Both are fixed here, so build from source until version 0.2.0 is out.
 
 Learn more: [Setup](docs/SETUP.md)
 
@@ -130,6 +130,7 @@ crates/usnpw-export/       encrypts and opens export files
 crates/usnpw-clipboard/    clipboard copies that clear themselves
 crates/usnpw-cli/          the Rust command and agent server
 crates/usnpw-app/          the desktop app
+packaging/                 installers, packages and signing of the Rust version
 tools/release.py           checks, builds, packages and installs the Python version
 tests/                     tests of the Python version
 docs/                      these pages; pictures in docs/img/

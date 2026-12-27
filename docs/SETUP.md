@@ -1,6 +1,6 @@
 # Setup
 
-Setting up usnpw means building one of its two versions, or downloading the Python one for Windows. This page has the steps for each, and how to remove it again.
+Setting up usnpw means building one of its two versions, or downloading a ready-made one. This page has the steps for each, and how to remove it again.
 
 ## Which version
 
@@ -8,7 +8,7 @@ Setting up usnpw means building one of its two versions, or downloading the Pyth
 |---|---|
 | Everything these pages describe | [the Rust version](#build-the-rust-version), built from source |
 | The Python version on Windows, Linux or macOS | [the Python version](#build-the-python-version), built from source |
-| A ready-made program | [the download](#download-for-windows), Windows only, and older than this source |
+| A ready-made program | [the download](#download), from version 0.2.0 |
 
 > **Note:** both versions install a command called `usnpw`, in different folders. If you install both, the folder that comes first in your `PATH` decides which one runs.
 
@@ -81,20 +81,37 @@ You should see five passwords and twenty usernames.
 
 Learn more: [Advanced usage](ADVANCED_USAGE.md)
 
-## Download for Windows
+## Download
 
-The [releases](https://github.com/csysp/usnpw/releases) hold the Python version. The latest one, v0.1.2, has files for Windows only; releases before it had files for Linux and macOS too, but those are older still.
+> **Note:** version 0.2.0 is the first with these files, and it is not out yet. The latest [release](https://github.com/csysp/usnpw/releases), v0.1.2, holds the Python version for Windows. It puts a short marker into every username, which can give it away as made by usnpw, and its `--format bip39` does not work. Build from source until then.
 
-> **Note:** v0.1.2 puts a short marker into every username, which can give it away as made by usnpw, and its `--format bip39` does not work. Both are fixed in the source.
+Every download holds the command and the [desktop app](DESKTOP_APP.md), except on macOS, where they are separate.
 
-| File | What it is |
-|---|---|
-| `usnpw-windows-installer.exe` | installs the command and adds it to your `PATH` |
-| `usnpw-windows-cli.exe` | the command alone, to run from any folder |
+| Your system | File | How to install it |
+|---|---|---|
+| Windows 10 or 11 | `usnpw-<version>-windows-x64-setup.exe` | run it; it needs no administrator rights |
+| Windows, without installing | `usnpw-<version>-windows-x64.zip` | unpack it and run either program |
+| macOS 11 or newer, app | `usnpw-<version>-macos-arm64.dmg` | open it and drag USnPw to Applications |
+| macOS 11 or newer, command | `usnpw-<version>-macos-arm64.tar.gz` | unpack it and copy `usnpw` to a folder in your `PATH` |
+| Debian 12, Ubuntu 22.04 or newer | `usnpw-<version>-linux-x64.deb` | `sudo apt install ./usnpw-<version>-linux-x64.deb` |
+| Other Linux | `usnpw-<version>-linux-x64.tar.gz` | unpack it and copy the programs to a folder in your `PATH` |
+
+Macs with an Intel processor need `macos-x64`, and Linux on ARM needs `linux-arm64`.
 
 Check a file before you run it.
 
 Learn more: [how to check a download](RELEASE_SIGNING.md#check-a-download)
+
+### The warning when you first open it
+
+The programs have no paid certificate from Microsoft or Apple, so both systems warn about them. Check the download first. Then:
+
+- **Windows:** choose **More info**, then **Run anyway**.
+- **macOS:** try to open the app once. Then open **System Settings**, **Privacy & Security**, and choose **Open Anyway**. For the command, run `xattr -d com.apple.quarantine usnpw`.
+
+### Remove it
+
+On Windows, remove USnPw under **Installed apps**. On macOS, move the app to the Bin. On Debian and Ubuntu, run `sudo apt remove usnpw`.
 
 ## Pass a build on to another machine
 

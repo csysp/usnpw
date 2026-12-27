@@ -1,6 +1,6 @@
 # Desktop app
 
-The desktop app is a window that generates everything the `usnpw` command can, without a terminal. It is not in a release yet. To try it from a checkout:
+The desktop app is a window that generates everything the `usnpw` command can, without a terminal. Version 0.2.0 will be the first [download](SETUP.md#download) with it. To try it from a checkout:
 
 ```bash
 cargo run --release -p usnpw-app

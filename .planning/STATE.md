@@ -3,10 +3,10 @@ gsd_state_version: '1.0'
 status: executing
 progress:
   total_phases: 6
-  completed_phases: 4
-  total_plans: 11
+  completed_phases: 5
+  total_plans: 12
   completed_plans: 11
-  percent: 67
+  percent: 83
 ---
 
 # Project State
@@ -16,13 +16,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-27)
 
 **Core value:** Every credential it emits is unpredictable, and no username reveals that USnPw made it.
-**Current focus:** Phase 5: Desktop app
+**Current focus:** Phase 6: Signed releases
 
 ## Current Position
 
-Phase: 5 of 6 (Desktop app)
+Phase: 6 of 6 (Signed releases)
 Plan: 1 of 1 in current phase
-Status: Code complete; CI pending for Phase 5
+Status: Packages being tried in CI
 Last activity: 2026-12-27 — Phase 1 code complete; Phase 2 complete
 
 Progress: [███░░░░░░░] 33%
@@ -43,7 +43,6 @@ None yet.
 
 ### Blockers/Concerns
 
-- [Phase 1]: The Python binary for macOS has not finished a CI run
 - [Phase 6]: macOS notarization and Windows signing need paid certificates
 
 ## Session Continuity
