@@ -38,9 +38,10 @@ fn every_documented_command_runs() {
     // Odd-numbered pieces between fences are code blocks.
     let blocks = docs.iter().flat_map(|doc| doc.split("```").skip(1).step_by(2));
     for line in blocks.flat_map(str::lines) {
-        // `mcp` waits for a client and `--copy` for a clipboard; both have tests of their own.
+        // These need a client, a clipboard or a passphrase, and have tests of their own.
         let command = line == "usnpw" || line.starts_with("usnpw ");
-        if command && !line.starts_with("usnpw mcp") && !line.contains("--copy") && !line.contains("<") {
+        let special = ["usnpw mcp", "usnpw decrypt", "--copy", "--export", "<"];
+        if command && !special.iter().any(|part| line.contains(part)) {
             let args: Vec<&str> = line.split_whitespace().skip(1).collect();
             assert!(!stdout(&args).trim().is_empty(), "{line}");
             ran += 1;

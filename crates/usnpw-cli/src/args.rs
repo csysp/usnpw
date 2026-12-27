@@ -27,6 +27,8 @@ pub enum Command {
     Passphrase(PassphraseArgs),
     /// Generate a username and password for one platform
     Pair(PairArgs),
+    /// Open an encrypted file and print its contents
+    Decrypt(DecryptArgs),
     /// Print a shell completion script
     Completions { shell: Shell },
     /// Serve AI agents over standard input and output (Model Context Protocol)
@@ -46,11 +48,30 @@ pub struct Output {
 #[derive(Args, Debug)]
 pub struct Copy {
     /// Copy the secret to the clipboard instead of printing it, then wait and clear it
-    #[arg(short, long)]
+    #[arg(short, long, conflicts_with = "export")]
     pub copy: bool,
     /// Seconds before a copied secret is cleared
     #[arg(long, value_name = "SECONDS", default_value_t = 45, value_parser = clap::value_parser!(u64).range(1..=3600))]
     pub clear_after: u64,
+}
+
+#[derive(Args, Debug, Default)]
+pub struct Export {
+    /// Write the results to a new passphrase-encrypted age file instead of printing them
+    #[arg(long, value_name = "FILE")]
+    pub export: Option<PathBuf>,
+    /// Read the file's passphrase from standard input instead of asking
+    #[arg(long, requires = "export")]
+    pub passphrase_stdin: bool,
+}
+
+#[derive(Args, Debug)]
+pub struct DecryptArgs {
+    /// A file made with --export, or any age file encrypted with a passphrase
+    pub file: PathBuf,
+    /// Read the passphrase from standard input instead of asking
+    #[arg(long)]
+    pub passphrase_stdin: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
@@ -139,6 +160,8 @@ pub struct PasswordArgs {
     #[command(flatten)]
     pub copy: Copy,
     #[command(flatten)]
+    pub export: Export,
+    #[command(flatten)]
     pub output: Output,
 }
 
@@ -168,6 +191,8 @@ pub struct UsernameArgs {
     /// Print the pattern, separator and case style beside each username
     #[arg(long)]
     pub show_meta: bool,
+    #[command(flatten)]
+    pub export: Export,
     #[command(flatten)]
     pub output: Output,
 }
@@ -231,6 +256,8 @@ pub struct PassphraseArgs {
     #[command(flatten)]
     pub copy: Copy,
     #[command(flatten)]
+    pub export: Export,
+    #[command(flatten)]
     pub output: Output,
 }
 
@@ -253,6 +280,8 @@ pub struct PairArgs {
     pub no_lookalikes: bool,
     #[command(flatten)]
     pub copy: Copy,
+    #[command(flatten)]
+    pub export: Export,
     #[command(flatten)]
     pub output: Output,
 }

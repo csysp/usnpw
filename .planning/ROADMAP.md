@@ -8,7 +8,7 @@ Fix the defects in the Python tool so it is a trustworthy reference, move genera
 
 - [ ] **Phase 1: Fix the reference** - Repair the verified defects in the Python tool
 - [x] **Phase 2: Shared core** - One generation library, checked against the Python reference
-- [ ] **Phase 3: Command line and agents** - The CLI on the new core, AI tool use, and new generation features
+- [x] **Phase 3: Command line and agents** - The CLI on the new core, AI tool use, and new generation features
 - [ ] **Phase 4: Encrypted export** - Passphrase-encrypted files that work on every system
 - [ ] **Phase 5: Desktop app** - A GUI on the same core
 - [ ] **Phase 6: Signed releases** - CLI and GUI packages for all three systems
@@ -69,7 +69,10 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. A file exported on one system opens on another, and with a separate `age` tool
   2. Tampered, truncated and wrong-passphrase files all fail with no plaintext output
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [x] 04-01: Encryption crate and commands
 
 ### Phase 5: Desktop app
 **Goal**: The full feature set is usable without a terminal
@@ -98,7 +101,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Fix the reference | 4/4 | In progress | - |
 | 2. Shared core | 1/1 | Complete | 2026-12-27 |
-| 3. Command line and agents | 3/3 | In progress | - |
-| 4. Encrypted export | 0/TBD | Not started | - |
+| 3. Command line and agents | 3/3 | Complete | 2026-12-27 |
+| 4. Encrypted export | 1/1 | In progress | - |
 | 5. Desktop app | 0/TBD | Not started | - |
 | 6. Signed releases | 0/TBD | Not started | - |

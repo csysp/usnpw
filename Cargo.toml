@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/usnpw-cli", "crates/usnpw-core"]
+members = ["crates/usnpw-cli", "crates/usnpw-core", "crates/usnpw-export"]
 
 [workspace.package]
 version = "0.1.0"
@@ -26,3 +26,10 @@ strip = true
 # Statistical tests are slow without optimization. Debug assertions stay on.
 [profile.test]
 opt-level = 1
+
+# Passphrase stretching is deliberately slow, and unusably so without optimization.
+[profile.dev.package.scrypt]
+opt-level = 3
+
+[profile.dev.package.salsa20]
+opt-level = 3

@@ -2,21 +2,23 @@
 
 mod args;
 mod clipboard;
+mod export;
 mod failure;
 mod mcp;
 mod output;
 
-use args::{Cli, Command, Copy, FormatName, PairArgs, PassphraseArgs, PasswordArgs, UsernameArgs};
+use args::{Cli, Command, Copy, Export, FormatName, PairArgs, PassphraseArgs, PasswordArgs, UsernameArgs};
 use clap::{CommandFactory, Parser};
 use clipboard::TimedClipboard;
+use export::emit;
 use failure::Failure;
-use output::{Document, Item, SCHEMA_VERSION, bits_text, print_failure, print_json, weak_warnings};
+use output::{Document, Item, SCHEMA_VERSION, bits_text, print_failure, weak_warnings, write_json};
 use std::io::{self, Write};
 use std::process::ExitCode;
 use std::time::Duration;
 use usnpw_core::{
-    DEFAULT_SYMBOLS, Encoding, Format, Hash, LOOKALIKES, PasswordRequest, PasswordResult, UsernameRequest, WordCount,
-    generate_passwords, generate_usernames,
+    DEFAULT_SYMBOLS, Encoding, Format, Hash, LOOKALIKES, PasswordRequest, PasswordResult, UsernameRecord,
+    UsernameRequest, WordCount, generate_passwords, generate_usernames,
 };
 
 fn main() -> ExitCode {
@@ -30,7 +32,8 @@ fn main() -> ExitCode {
     };
     let result = match cli.command {
         None => {
-            print_pair(&UsernameRequest { count: 1, ..Default::default() }, &PasswordRequest::default(), None, false)
+            let username = UsernameRequest { count: 1, ..Default::default() };
+            print_pair(&username, &PasswordRequest::default(), None, &Export::default(), false)
         }
         Some(Command::Password(args)) => password(&args),
         Some(Command::Username(args)) => username(&args),
@@ -40,6 +43,7 @@ fn main() -> ExitCode {
             clap_complete::generate(shell, &mut Cli::command(), "usnpw", &mut io::stdout());
             Ok(())
         }
+        Some(Command::Decrypt(args)) => export::decrypt_file(&args),
         Some(Command::Mcp(args)) => mcp::serve(&args),
     };
     match result {
@@ -140,13 +144,13 @@ fn password(args: &PasswordArgs) -> Result<(), Failure> {
         group_separator: args.group_sep.clone(),
         group_pad,
     };
-    secrets("password", &request, args.show_meta, &args.copy, args.output.json)
+    secrets("password", &request, args.show_meta, &args.copy, &args.export, args.output.json)
 }
 
 fn passphrase(args: &PassphraseArgs) -> Result<(), Failure> {
     let format = Format::Passphrase { words: args.words, delimiter: args.delim.clone() };
     let request = PasswordRequest { count: args.count, ..PasswordRequest::new(format) };
-    secrets("passphrase", &request, args.show_meta, &args.copy, args.output.json)
+    secrets("passphrase", &request, args.show_meta, &args.copy, &args.export, args.output.json)
 }
 
 fn print_warnings(warnings: &[String]) {
@@ -179,6 +183,7 @@ fn secrets(
     request: &PasswordRequest,
     show_meta: bool,
     copy: &Copy,
+    export: &Export,
     json: bool,
 ) -> Result<(), Failure> {
     if copy.copy && request.count != 1 {
@@ -186,7 +191,7 @@ fn secrets(
     }
     let result = generate_passwords(request)?;
     let warnings = weak_warnings(&result);
-    let report = || {
+    let render = |out: &mut dyn Write| {
         if json {
             let results = if copy.copy {
                 vec![Item::default()]
@@ -194,18 +199,19 @@ fn secrets(
                 let secrets = result.secrets.iter();
                 secrets.map(|secret| Item { password: Some(secret.expose()), ..Default::default() }).collect()
             };
-            return print_json(&Document {
-                schema_version: SCHEMA_VERSION,
-                kind,
-                results,
-                entropy_bits: Some(result.entropy_bits),
-                quality: Some(result.quality()),
-                copied: copy.copy,
-                warnings: warnings.clone(),
-            });
+            return write_json(
+                out,
+                &Document {
+                    schema_version: SCHEMA_VERSION,
+                    kind,
+                    results,
+                    entropy_bits: Some(result.entropy_bits),
+                    quality: Some(result.quality()),
+                    copied: copy.copy,
+                    warnings: warnings.clone(),
+                },
+            );
         }
-        print_warnings(&warnings);
-        let mut out = io::stdout().lock();
         let meta = format!("[entropy={} bits quality={}]", bits_text(result.entropy_bits), result.quality());
         for secret in &result.secrets {
             match (copy.copy, show_meta) {
@@ -215,8 +221,12 @@ fn secrets(
                 (false, false) => writeln!(out, "{}", secret.expose())?,
             }
         }
-        Ok(out.flush()?)
+        Ok(())
     };
+    if !json {
+        print_warnings(&warnings);
+    }
+    let report = || emit(export, render);
     if copy.copy { copy_and_wait(&result, copy, report) } else { report() }
 }
 
@@ -229,78 +239,87 @@ fn username(args: &UsernameArgs) -> Result<(), Failure> {
         initials_weight: args.initials_weight,
         ..args.rules.request(args.count)
     })?;
-    if args.output.json {
-        let results = result
-            .records
-            .iter()
-            .map(|record| Item {
-                username: Some(&record.username),
-                scheme: Some(record.scheme),
-                separator: Some(record.separator),
-                case_style: Some(record.case_style),
-                ..Default::default()
-            })
-            .collect();
-        return print_json(&Document {
-            schema_version: SCHEMA_VERSION,
-            kind: "username",
-            results,
-            entropy_bits: None,
-            quality: None,
-            copied: false,
-            warnings: Vec::new(),
-        });
-    }
-    let mut out = io::stdout().lock();
-    for record in &result.records {
-        if args.show_meta {
-            let (scheme, separator, case) = (record.scheme, record.separator, record.case_style);
-            writeln!(out, "{}\t[{scheme}] sep='{separator}' case='{case}'", record.username)?;
-        } else {
-            writeln!(out, "{}", record.username)?;
+    emit(&args.export, |out| {
+        if args.output.json {
+            return write_json(
+                out,
+                &Document {
+                    schema_version: SCHEMA_VERSION,
+                    kind: "username",
+                    results: result.records.iter().map(username_item).collect(),
+                    entropy_bits: None,
+                    quality: None,
+                    copied: false,
+                    warnings: Vec::new(),
+                },
+            );
         }
+        for record in &result.records {
+            if args.show_meta {
+                let (scheme, separator, case) = (record.scheme, record.separator, record.case_style);
+                writeln!(out, "{}\t[{scheme}] sep='{separator}' case='{case}'", record.username)?;
+            } else {
+                writeln!(out, "{}", record.username)?;
+            }
+        }
+        Ok(())
+    })
+}
+
+fn username_item(record: &UsernameRecord) -> Item<'_> {
+    Item {
+        username: Some(&record.username),
+        scheme: Some(record.scheme),
+        separator: Some(record.separator),
+        case_style: Some(record.case_style),
+        ..Default::default()
     }
-    Ok(out.flush()?)
 }
 
 fn pair(args: &PairArgs) -> Result<(), Failure> {
     let symbols = if args.no_symbols { "" } else { DEFAULT_SYMBOLS };
     let format = password_format(args.length, symbols, args.every_class, args.no_lookalikes);
     let copy = args.copy.copy.then_some(&args.copy);
-    print_pair(&args.rules.request(1), &PasswordRequest::new(format), copy, args.output.json)
+    print_pair(&args.rules.request(1), &PasswordRequest::new(format), copy, &args.export, args.output.json)
 }
 
 fn print_pair(
     username: &UsernameRequest,
     password: &PasswordRequest,
     copy: Option<&Copy>,
+    export: &Export,
     json: bool,
 ) -> Result<(), Failure> {
     let usernames = generate_usernames(username)?;
     let passwords = generate_passwords(password)?;
     let username = usernames.records[0].username.as_str();
     let warnings = weak_warnings(&passwords);
-    let report = || {
+    let render = |out: &mut dyn Write| {
         let password = copy.is_none().then(|| passwords.secrets[0].expose());
         if json {
-            return print_json(&Document {
-                schema_version: SCHEMA_VERSION,
-                kind: "pair",
-                results: vec![Item { username: Some(username), password, ..Default::default() }],
-                entropy_bits: Some(passwords.entropy_bits),
-                quality: Some(passwords.quality()),
-                copied: copy.is_some(),
-                warnings: warnings.clone(),
-            });
+            return write_json(
+                out,
+                &Document {
+                    schema_version: SCHEMA_VERSION,
+                    kind: "pair",
+                    results: vec![Item { username: Some(username), password, ..Default::default() }],
+                    entropy_bits: Some(passwords.entropy_bits),
+                    quality: Some(passwords.quality()),
+                    copied: copy.is_some(),
+                    warnings: warnings.clone(),
+                },
+            );
         }
-        print_warnings(&warnings);
-        let mut out = io::stdout().lock();
         writeln!(out, "username: {username}")?;
         if let Some(password) = password {
             writeln!(out, "password: {password}")?;
         }
-        Ok(out.flush()?)
+        Ok(())
     };
+    if !json {
+        print_warnings(&warnings);
+    }
+    let report = || emit(export, render);
     match copy {
         Some(copy) => copy_and_wait(&passwords, copy, report),
         None => report(),

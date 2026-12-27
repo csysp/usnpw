@@ -82,4 +82,7 @@ Reported strength is the generator's entropy. The Python tool's per-output patte
 |---|---|
 | `src/args.rs`, `src/main.rs`, `src/output.rs` | Flags, commands, text and JSON output |
 | `src/clipboard.rs` | Copies a secret and clears it later |
+| `src/export.rs` | `--export`, `decrypt` and passphrase prompts |
 | `src/mcp.rs` | AI agent server. Secrets leave only through its `Delivery` type, never through a reply |
+
+`crates/usnpw-export` encrypts and opens `age` files and writes them safely. The desktop app will use it too.

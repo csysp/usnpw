@@ -46,11 +46,9 @@ struct ErrorBody<'a> {
     message: &'a str,
 }
 
-pub fn print_json(document: &impl Serialize) -> Result<(), Failure> {
-    let mut out = io::stdout().lock();
-    serde_json::to_writer(&mut out, document).map_err(io::Error::from)?;
-    writeln!(out)?;
-    Ok(out.flush()?)
+pub fn write_json(out: &mut dyn Write, document: &impl Serialize) -> Result<(), Failure> {
+    serde_json::to_writer(&mut *out, document).map_err(io::Error::from)?;
+    Ok(writeln!(out)?)
 }
 
 pub fn print_failure(failure: &Failure, json: bool) {

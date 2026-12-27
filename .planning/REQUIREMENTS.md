@@ -48,10 +48,10 @@
 
 ### Encryption
 
-- [ ] **ENC-01**: User can export results to a passphrase-encrypted `age` file on any platform
-- [ ] **ENC-02**: The exported file opens with an independent `age` implementation
-- [ ] **ENC-03**: Wrong passphrase, truncation and tampering all fail without emitting plaintext
-- [ ] **ENC-04**: Exports are written atomically and readable only by the owner
+- [x] **ENC-01**: User can export results to a passphrase-encrypted `age` file on any platform
+- [x] **ENC-02**: The exported file opens with an independent `age` implementation
+- [x] **ENC-03**: Wrong passphrase, truncation and tampering all fail without emitting plaintext
+- [x] **ENC-04**: Exports are written atomically and readable only by the owner
 
 ### Desktop app
 
@@ -112,10 +112,10 @@
 | GEN-02 | Phase 3 | Complete |
 | GEN-03 | Phase 3 | Complete |
 | GEN-04 | Phase 3 | Complete |
-| ENC-01 | Phase 4 | Pending |
-| ENC-02 | Phase 4 | Pending |
-| ENC-03 | Phase 4 | Pending |
-| ENC-04 | Phase 4 | Pending |
+| ENC-01 | Phase 4 | Complete |
+| ENC-02 | Phase 4 | Complete |
+| ENC-03 | Phase 4 | Complete |
+| ENC-04 | Phase 4 | Complete |
 | GUI-01 | Phase 5 | Pending |
 | GUI-02 | Phase 5 | Pending |
 | GUI-03 | Phase 5 | Pending |

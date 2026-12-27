@@ -35,6 +35,11 @@ Standard output stays empty, and standard error carries:
 | `exhausted` | 2 | No username or password fits the settings |
 | `random_source_failed` | 1 | The operating system could not supply random bytes |
 | `clipboard_unavailable` | 1 | There is no clipboard, or it could not be used |
+| `wrong_passphrase` | 2 | The passphrase does not open the file, or the file was changed |
+| `unreadable_file` | 1 | The file is damaged, incomplete or not a passphrase-encrypted `age` file |
+| `file_unavailable` | 1 | The file could not be read or written |
 | `output_failed` | 1 | The result could not be written |
+
+With `--export`, the document goes into the encrypted file and standard output stays empty. `usnpw decrypt` has no `--json`, so its errors are plain text: `code: message`.
 
 A mistyped flag or command is reported as plain text with exit status 2, even with `--json`.

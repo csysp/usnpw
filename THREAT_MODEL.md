@@ -13,10 +13,10 @@ This threat model covers the reduced USnPw scope: local, offline, single-user CL
 - Core modules under `usnpw/core/*`
 - The Rust core, `crates/usnpw-core`, which will replace the modules above
 - The Rust command, `crates/usnpw-cli`, including its clipboard copy and its AI agent server
+- Encrypted export files, `crates/usnpw-export`
 
 Planned, and to be modelled here before each ships:
 - Desktop app: screen capture, and copies held by the window toolkit
-- Encrypted export: passphrase strength and file handling
 
 Out of scope:
 - HTTP API server
@@ -64,6 +64,9 @@ Out of scope:
 6. Prompt injection:
    text the agent reads could make it reveal a password, choose a weak one, or flood the user with requests.
 
+7. Stolen export file:
+   whoever has a copy can guess passphrases offline, without limit, or change the file.
+
 ## Mitigations
 1. Strict request validation with explicit errors.
 2. Hardened username defaults:
@@ -85,6 +88,12 @@ Out of scope:
    the entry asks clipboard history and cloud sync to skip it, and is cleared after a delay, on Ctrl+C, and when
    the agent server closes. Text copied later is left alone.
 
+8. Encrypted export:
+   files use the published `age` format through its maintained library. Each passphrase guess costs 256 MiB of memory,
+   passphrases under 12 characters are refused, and a generated one has 77 bits. Changed or shortened files are
+   rejected before any contents are printed. Plaintext is never written to disk, existing files are never replaced,
+   and on Unix only the owner can read the file.
+
 ## Residual Risks
 1. Compromised endpoint can still exfiltrate generated data.
 2. Human operational mistakes (copy/paste, screen capture, shell logs) remain possible.
@@ -94,3 +103,7 @@ Out of scope:
    the request to skip it, and a program that is killed outright cannot clear it on Windows or macOS.
 6. Files written by the agent server stay until the user deletes them. On Windows they take the folder's permissions,
    so choose a folder that other accounts cannot read.
+7. A long passphrase can still be a guessable one. Only its length is checked.
+8. An export reveals its approximate size, and its name and dates. Deleting one does not reliably erase it from an SSD
+   or a backup.
+9. On Windows an export takes its folder's permissions, so another account may be able to copy the encrypted file.

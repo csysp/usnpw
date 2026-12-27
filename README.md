@@ -44,6 +44,10 @@ usnpw passphrase
 # Copy a password without showing it; the clipboard clears after 45 seconds
 usnpw --copy
 
+# Save a login to an encrypted file, then open it (docs/ENCRYPTED_EXPORT.md)
+usnpw pair --profile github --export github.age
+usnpw decrypt github.age
+
 # JSON for scripts (docs/JSON_OUTPUT.md)
 usnpw username -n 5 --json
 
