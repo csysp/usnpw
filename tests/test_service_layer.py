@@ -6,7 +6,12 @@ import string
 import unittest
 from unittest.mock import patch
 
-from usnpw.core.models import PasswordRequest, UsernameRequest
+from usnpw.core.models import (
+    PASSWORD_MAX_ENTROPY_BYTES,
+    PASSWORD_MAX_LENGTH,
+    PasswordRequest,
+    UsernameRequest,
+)
 from usnpw.core.password_service import generate_passwords
 from usnpw.core.username_lexicon import RunPools
 from usnpw.core.username_service import generate_usernames
@@ -112,6 +117,42 @@ class ServiceLayerTests(unittest.TestCase):
     def test_password_service_bip39_requires_wordlist_path(self) -> None:
         with self.assertRaisesRegex(ValueError, "bip39_wordlist filename is required when format is bip39"):
             generate_passwords(PasswordRequest(count=1, format="bip39", words=24, bip39_wordlist=""))
+
+    def test_password_service_caps_output_size(self) -> None:
+        at_limit = generate_passwords(PasswordRequest(length=PASSWORD_MAX_LENGTH))
+        self.assertEqual(len(at_limit.outputs[0]), PASSWORD_MAX_LENGTH)
+        at_limit = generate_passwords(PasswordRequest(format="hex", entropy_bytes=PASSWORD_MAX_ENTROPY_BYTES))
+        self.assertEqual(len(at_limit.outputs[0]), 2 * PASSWORD_MAX_ENTROPY_BYTES)
+        for request in (
+            PasswordRequest(length=PASSWORD_MAX_LENGTH + 1),
+            PasswordRequest(format="hex", entropy_bytes=PASSWORD_MAX_ENTROPY_BYTES + 1),
+            PasswordRequest(format="hex", bits=8 * (PASSWORD_MAX_ENTROPY_BYTES + 1)),
+        ):
+            with self.subTest(request=request), self.assertRaisesRegex(ValueError, "must be <="):
+                generate_passwords(request)
+
+    def test_password_service_groups_passwords(self) -> None:
+        result = generate_passwords(PasswordRequest(length=10, no_symbols=True, group=4, group_pad="="))
+        self.assertRegex(result.outputs[0], r"^[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{2}==$")
+
+    def test_password_service_warns_about_weak_settings_only(self) -> None:
+        weak = (
+            PasswordRequest(length=8),
+            PasswordRequest(format="sha512", entropy_bytes=1),
+            PasswordRequest(length=74, charset="ab"),
+        )
+        strong = (
+            PasswordRequest(),
+            PasswordRequest(format="uuid"),
+            PasswordRequest(format="bip39", words=12),
+            PasswordRequest(length=75, charset="ab"),
+        )
+        for request in weak:
+            with self.subTest(request=request):
+                self.assertEqual(len(generate_passwords(request).warnings), 1)
+        for request in strong:
+            with self.subTest(request=request):
+                self.assertEqual(generate_passwords(request).warnings, ())
 
     def test_password_service_max_entropy_preset(self) -> None:
         result = generate_passwords(

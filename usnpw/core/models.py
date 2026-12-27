@@ -6,6 +6,10 @@ from typing import Optional, Tuple
 
 
 PASSWORD_MAX_COUNT = 10_000
+PASSWORD_MAX_LENGTH = 4_096
+PASSWORD_MAX_ENTROPY_BYTES = 4_096
+# Below this a secret falls in the "weak" band or lower (see quality_from_entropy_bits).
+PASSWORD_WEAK_ENTROPY_BITS = 75
 
 USERNAME_DEFAULT_NO_LEADING_DIGIT = True
 USERNAME_DEFAULT_MAX_SCHEME_PCT = 0.28
@@ -41,6 +45,7 @@ class PasswordResult:
     estimated_entropy_bits: float = 0.0
     entropy_bits_by_output: Tuple[float, ...] = ()
     entropy_quality_by_output: Tuple[str, ...] = ()
+    warnings: Tuple[str, ...] = ()
 
     def as_lines(self, show_meta: bool = False) -> Tuple[str, ...]:
         if not show_meta:

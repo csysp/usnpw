@@ -193,17 +193,13 @@ def load_bip39_wordlist(filename: str) -> list[str]:
             f"Place wordlist files in {_BIP39_DATA_DIR}"
         )
 
-    p = (_BIP39_DATA_DIR / clean).resolve()
+    p = _BIP39_DATA_DIR / clean
 
-    # Ensure resolved path stays within the data directory.
-    if not str(p).startswith(str(_BIP39_DATA_DIR)):
-        raise ValueError(
-            f"BIP39 wordlist path escapes data directory: {filename!r}"
-        )
-
-    # Reject symlinks to prevent following links to arbitrary files.
+    # Check before resolving: a resolved path is never a symlink.
     if p.is_symlink():
         raise ValueError(f"BIP39 wordlist must not be a symlink: {p}")
+    if not p.resolve().is_relative_to(_BIP39_DATA_DIR.resolve()):
+        raise ValueError(f"BIP39 wordlist path escapes data directory: {filename!r}")
 
     try:
         st = p.stat()

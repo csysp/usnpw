@@ -70,6 +70,14 @@ class CliArgTests(unittest.TestCase):
             r"\t\[entropy=[0-9]+(?:\.[0-9]+)? bits quality=(bad|poor|weak|good|excellent)\]$",
         )
 
+    def test_password_cli_prints_weak_warning_on_stderr_only(self) -> None:
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            rc = password_main(["--format", "sha512", "--bytes", "1"])
+        self.assertEqual(rc, 0)
+        self.assertRegex(stdout.getvalue(), r"^[0-9a-f]{128}\n$")
+        self.assertIn("warning: weak secret: these settings give about 8 bits", stderr.getvalue())
+
     def test_usnpw_cli_defaults_to_password_mode(self) -> None:
         stdout = io.StringIO()
         with redirect_stdout(stdout):

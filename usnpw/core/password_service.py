@@ -9,7 +9,14 @@ from usnpw.core.password_entropy import (
     estimate_theoretical_password_bits,
     quality_from_entropy_bits,
 )
-from usnpw.core.models import PASSWORD_MAX_COUNT, PasswordRequest, PasswordResult
+from usnpw.core.models import (
+    PASSWORD_MAX_COUNT,
+    PASSWORD_MAX_ENTROPY_BYTES,
+    PASSWORD_MAX_LENGTH,
+    PASSWORD_WEAK_ENTROPY_BITS,
+    PasswordRequest,
+    PasswordResult,
+)
 
 MAX_ENTROPY_BYTES = 64
 MAX_ENTROPY_FORMAT = "base64url"
@@ -59,6 +66,8 @@ def _resolve_entropy_bytes(request: PasswordRequest) -> int:
             nbytes = 32
     if nbytes <= 0:
         raise ValueError("bytes must be > 0")
+    if nbytes > PASSWORD_MAX_ENTROPY_BYTES:
+        raise ValueError(f"entropy size must be <= {PASSWORD_MAX_ENTROPY_BYTES:,} bytes")
     return nbytes
 
 
@@ -76,6 +85,15 @@ def _estimate_entropy_bits_for_token(request: PasswordRequest, nbytes: int) -> f
     if digest_bits is not None:
         return float(min(raw_bits, digest_bits))
     return float(raw_bits)
+
+
+def _weak_entropy_warnings(generator_bits: float) -> tuple[str, ...]:
+    if generator_bits >= PASSWORD_WEAK_ENTROPY_BITS:
+        return ()
+    return (
+        f"weak secret: these settings give about {generator_bits:.0f} bits of entropy; "
+        f"use at least {PASSWORD_WEAK_ENTROPY_BITS}",
+    )
 
 
 def generate_passwords(request: PasswordRequest) -> PasswordResult:
@@ -102,6 +120,8 @@ def generate_passwords(request: PasswordRequest) -> PasswordResult:
     if request.format == "password":
         if request.length <= 0:
             raise ValueError("length must be > 0")
+        if request.length > PASSWORD_MAX_LENGTH:
+            raise ValueError(f"length must be <= {PASSWORD_MAX_LENGTH:,}")
         if request.charset:
             alphabet = request.charset
         else:
@@ -109,9 +129,8 @@ def generate_passwords(request: PasswordRequest) -> PasswordResult:
             if not request.no_symbols:
                 alphabet += request.symbols
         _validate_password_alphabet(alphabet)
-        entropy_bits = 0.0
-        if request.show_meta:
-            entropy_bits = estimate_theoretical_password_bits(request.length, alphabet)
+        generator_bits = estimate_theoretical_password_bits(request.length, alphabet)
+        entropy_bits = generator_bits if request.show_meta else 0.0
         entropy_by_output: list[float] = []
         quality_by_output: list[str] = []
         for _ in range(request.count):
@@ -119,7 +138,9 @@ def generate_passwords(request: PasswordRequest) -> PasswordResult:
                 generated = engine.generate_password(request.length, alphabet)
             except OSError as e:
                 raise ValueError(str(e)) from e
-            outputs.append(generated)
+            outputs.append(
+                engine.group_string(generated, request.group, request.group_sep, request.group_pad)
+            )
             if request.show_meta:
                 observed_bits = estimate_pattern_aware_entropy_bits(generated, alphabet)
                 entropy_by_output.append(observed_bits)
@@ -129,14 +150,13 @@ def generate_passwords(request: PasswordRequest) -> PasswordResult:
             estimated_entropy_bits=entropy_bits,
             entropy_bits_by_output=tuple(entropy_by_output),
             entropy_quality_by_output=tuple(quality_by_output),
+            warnings=_weak_entropy_warnings(generator_bits),
         )
 
     nbytes = _resolve_entropy_bytes(request)
-    entropy_bits = 0.0
-    quality = ""
-    if request.show_meta:
-        entropy_bits = _estimate_entropy_bits_for_token(request, nbytes)
-        quality = quality_from_entropy_bits(entropy_bits)
+    generator_bits = _estimate_entropy_bits_for_token(request, nbytes)
+    entropy_bits = generator_bits if request.show_meta else 0.0
+    quality = quality_from_entropy_bits(entropy_bits) if request.show_meta else ""
     entropy_by_output: list[float] = []
     quality_by_output: list[str] = []
 
@@ -164,4 +184,5 @@ def generate_passwords(request: PasswordRequest) -> PasswordResult:
         estimated_entropy_bits=entropy_bits,
         entropy_bits_by_output=tuple(entropy_by_output),
         entropy_quality_by_output=tuple(quality_by_output),
+        warnings=_weak_entropy_warnings(generator_bits),
     )
