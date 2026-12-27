@@ -3,7 +3,11 @@ $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $true
 
 function Assert($condition, $message) { if (-not $condition) { throw $message } }
-function UserPath { (Get-Item HKCU:\Environment).GetValue("Path", "", "DoNotExpandEnvironmentNames") }
+# The entries in order. Empty ones, such as after a last semicolon, mean nothing and the installer drops them.
+function UserPath {
+    $path = (Get-Item HKCU:\Environment).GetValue("Path", "", "DoNotExpandEnvironmentNames")
+    ($path -split ";" | Where-Object { $_ }) -join ";"
+}
 
 $version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version = "(.*)"').Groups[1].Value
 $bin = "$env:LOCALAPPDATA\usnpw\bin"
