@@ -4,7 +4,7 @@ Every release comes with a list of **checksums**, and the list with a **signatur
 
 ![Import the public key, check the signature of the checksum file, compare the checksum of the download, and only then run it](img/verify-a-download.svg)
 
-> **Note:** this page describes releases from version 0.2.0, which is not out yet. Up to v0.1.2 each file has its own `.sha256` and `.sha256.asc` instead. The key is the same.
+> **Note:** this page describes releases from version 0.2.0. Up to v0.1.2 each file has its own `.sha256` and `.sha256.asc` instead. The key is the same.
 
 ## The release key
 

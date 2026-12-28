@@ -66,6 +66,10 @@
 - [ ] **REL-02**: Artifacts have checksums, signatures, build provenance and an SBOM
 - [ ] **REL-03**: CI fails on vulnerable, unlicensed or unexpected dependencies, and actions are pinned by commit
 - [ ] **REL-04**: The signing key's fingerprint is published somewhere other than the release itself
+- [ ] **REL-06**: A release does not wait for jobs that it does not need
+- [ ] **REL-07**: Macs with an Intel processor have a ready-made download
+- [ ] **REL-08**: Windows on ARM has a ready-made download
+- [ ] **REL-09**: The README links straight to the latest file for each system
 
 ## v2 Requirements
 
@@ -124,10 +128,14 @@
 | REL-02 | Phase 6 | Pending |
 | REL-03 | Phase 6 | Pending |
 | REL-04 | Phase 6 | Pending |
+| REL-06 | Phase 7 | Pending |
+| REL-07 | Phase 7 | Pending |
+| REL-08 | Phase 7 | Pending |
+| REL-09 | Phase 7 | Pending |
 
 **Coverage:**
-- v1 requirements: 38 total
-- Mapped to phases: 38
+- v1 requirements: 42 total
+- Mapped to phases: 42
 - Unmapped: 0
 
 ---

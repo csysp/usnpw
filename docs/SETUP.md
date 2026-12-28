@@ -83,7 +83,9 @@ Learn more: [Advanced usage](ADVANCED_USAGE.md)
 
 ## Download
 
-> **Note:** version 0.2.0 is the first with these files, and it is not out yet. The latest [release](https://github.com/csysp/usnpw/releases), v0.1.2, holds the Python version for Windows. It puts a short marker into every username, which can give it away as made by usnpw, and its `--format bip39` does not work. Build from source until then.
+Take the file for your system from the [latest release](https://github.com/csysp/usnpw/releases/latest).
+
+> **Note:** versions up to v0.1.2 put a short marker into every username, which can give it away as made by usnpw, and their `--format bip39` does not work. Do not use them.
 
 Every download holds the command and the [desktop app](DESKTOP_APP.md), except on macOS, where they are separate.
 

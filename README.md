@@ -31,13 +31,13 @@ usnpw is moving from Python to Rust. Both versions install a command called `usn
 | Server for AI agents | no | yes |
 | Published downloads | Windows only, up to v0.1.2 | from version 0.2.0 |
 
-> **Note:** the latest download, v0.1.2, is older than this source. Its usernames carry a short marker that can give them away as made by usnpw, and its `--format bip39` does not work. Both are fixed here, so build from source until version 0.2.0 is out.
+> **Note:** if you have v0.1.2 or older, update to the [latest release](https://github.com/csysp/usnpw/releases/latest). The old versions put a short marker into every username, which can give it away as made by usnpw, and their `--format bip39` does not work.
 
 Learn more: [Setup](docs/SETUP.md)
 
 ## Quick start
 
-With [Rust](https://rustup.rs) installed, run this in a clone of the repo:
+[Download](docs/SETUP.md#download) usnpw for Windows, macOS or Linux. Or, with [Rust](https://rustup.rs) installed, run this in a clone of the repo:
 
 ```bash
 cargo install --locked --path crates/usnpw-cli
