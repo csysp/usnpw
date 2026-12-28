@@ -22,7 +22,7 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 
 Phase: 6 of 7 (Signed releases)
 Plan: 1 of 1 in current phase
-Status: Version 0.2.0 is being built for its draft release
+Status: Version 0.2.0 is published; Phase 7 in progress
 Last activity: 2026-12-27 — Phase 1 code complete; Phase 2 complete
 
 Progress: [███░░░░░░░] 33%

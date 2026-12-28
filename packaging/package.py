@@ -3,6 +3,9 @@
 
 Run it on that system, after:
     cargo build --release --locked --target TARGET -p usnpw-cli -p usnpw-app
+For universal-apple-darwin, build aarch64-apple-darwin and x86_64-apple-darwin.
+
+The file names carry no version, so that links to the latest release stay the same.
 """
 
 from __future__ import annotations
@@ -24,10 +27,13 @@ VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package
 
 SYSTEMS = {
     "x86_64-pc-windows-msvc": "windows-x64",
-    "aarch64-apple-darwin": "macos-arm64",
+    "aarch64-pc-windows-msvc": "windows-arm64",
+    "universal-apple-darwin": "macos",
     "x86_64-unknown-linux-gnu": "linux-x64",
     "aarch64-unknown-linux-gnu": "linux-arm64",
 }
+# A Mac program holds the code for both kinds of processor.
+UNIVERSAL = ("aarch64-apple-darwin", "x86_64-apple-darwin")
 DEB_ARCHITECTURES = {"linux-x64": "amd64", "linux-arm64": "arm64"}
 # The oldest macOS that Apple's own ARM machines run.
 MACOS_MINIMUM = "11.0"
@@ -57,10 +63,10 @@ def archive(folder: Path, out: Path) -> None:
             bundle.add(path, name, filter=anonymous)
 
 
-def windows(files: Path, out: Path) -> None:
-    archive(files, out / f"{files.name}.zip")
+def windows(files: Path, out: Path, system: str) -> None:
+    archive(files, out / f"usnpw-{system}.zip")
     compiler = Path(os.environ["ProgramFiles(x86)"]) / "Inno Setup 6" / "ISCC.exe"
-    run(compiler, "/Qp", f"/DVersion={VERSION}", f"/DFiles={files}", f"/DOutput={out}", HERE / "usnpw.iss")
+    run(compiler, "/Qp", f"/DVersion={VERSION}", f"/DSystem={system}", f"/DFiles={files}", f"/DOutput={out}", HERE / "usnpw.iss")
 
 
 def macos(files: Path, out: Path, work: Path) -> None:
@@ -72,7 +78,7 @@ def macos(files: Path, out: Path, work: Path) -> None:
     shutil.move(files / "usnpw-app", contents / "MacOS" / "usnpw-app")
     for notice in ("LICENSE.txt", "THIRD-PARTY-LICENSES.html"):
         shutil.copy(files / notice, contents / "Resources")
-    archive(files, out / f"{files.name}.tar.gz")
+    archive(files, out / "usnpw-macos.tar.gz")
 
     icons = work / "icon.iconset"
     icons.mkdir()
@@ -102,14 +108,14 @@ def macos(files: Path, out: Path, work: Path) -> None:
     (image / "Applications").symlink_to("/Applications")
     run(
         "hdiutil", "create", "-volname", "USnPw", "-srcfolder", image, "-format", "UDZO", "-ov",
-        out / f"{files.name}.dmg",
+        out / "usnpw-macos.dmg",
     )  # fmt: skip
 
 
-def linux(files: Path, out: Path, work: Path, architecture: str) -> None:
+def linux(files: Path, out: Path, work: Path, system: str) -> None:
     shutil.copy(HERE / "usnpw-app.desktop", files)
     shutil.copy(HERE / "icon.svg", files / "usnpw-app.svg")
-    archive(files, out / f"{files.name}.tar.gz")
+    archive(files, out / f"usnpw-{system}.tar.gz")
 
     root = work / "deb"
     documents = root / "usr/share/doc/usnpw"
@@ -136,7 +142,7 @@ def linux(files: Path, out: Path, work: Path, architecture: str) -> None:
     control.write_text(
         f"""Package: usnpw
 Version: {VERSION}
-Architecture: {architecture}
+Architecture: {DEB_ARCHITECTURES[system]}
 Maintainer: csysp <noreply@github.com>
 Installed-Size: {size}
 Depends: libc6 (>= 2.35), libgcc-s1, libfontconfig1
@@ -151,7 +157,7 @@ Description: offline username and password generator
     )
     for folder in [root, *(path for path in root.rglob("*") if path.is_dir())]:
         folder.chmod(0o755)
-    run("dpkg-deb", "--build", "--root-owner-group", root, out / f"{files.name}.deb")
+    run("dpkg-deb", "--build", "--root-owner-group", root, out / f"usnpw-{system}.deb")
 
 
 def main() -> None:
@@ -164,22 +170,26 @@ def main() -> None:
     system = SYSTEMS[args.target]
     args.out.mkdir(parents=True, exist_ok=True)
     out = args.out.resolve()
-    built = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")) / args.target / "release"
+    target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
     suffix = ".exe" if system.startswith("windows") else ""
     with tempfile.TemporaryDirectory() as temporary:
         work = Path(temporary)
         files = work / f"usnpw-{VERSION}-{system}"
         files.mkdir()
         for program in ("usnpw", "usnpw-app"):
-            shutil.copy(built / f"{program}{suffix}", files)
+            if system == "macos":
+                halves = [target / half / "release" / program for half in UNIVERSAL]
+                run("lipo", "-create", *halves, "-output", files / program)
+            else:
+                shutil.copy(target / args.target / "release" / f"{program}{suffix}", files)
         shutil.copy(ROOT / "LICENSE", files / "LICENSE.txt")
         shutil.copy(args.licenses, files / "THIRD-PARTY-LICENSES.html")
         if system.startswith("windows"):
-            windows(files, out)
-        elif system.startswith("macos"):
+            windows(files, out, system)
+        elif system == "macos":
             macos(files, out, work)
         else:
-            linux(files, out, work, DEB_ARCHITECTURES[system])
+            linux(files, out, work, system)
     for path in sorted(out.iterdir()):
         print(f"{path.stat().st_size:>12,}  {path.name}")
 
