@@ -185,6 +185,7 @@ fn a_saved_login_opens_again() {
     assert_eq!(rows(&app)[0].label, requests::FILE_PASSPHRASE);
     app.invoke_toggle(0);
     let passphrase = rows(&app)[0].text.clone();
+    assert_eq!(passphrase.split('-').count(), 10);
     assert!(!std::fs::read(path.as_str()).unwrap().windows(10).any(|part| before[1].as_bytes().starts_with(part)));
 
     // A second save must not contain the passphrase of the first, or replace its file.

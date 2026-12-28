@@ -15,6 +15,8 @@ pub const WEAK_ENTROPY_BITS: f64 = 75.0;
 pub const MAX_PASSPHRASE_WORDS: usize = 100;
 /// 77 bits.
 pub const DEFAULT_PASSPHRASE_WORDS: usize = 7;
+/// 110 bits, for a passphrase made for an encrypted file: a copy of the file can be attacked for years.
+pub const EXPORT_PASSPHRASE_WORDS: usize = 10;
 /// Characters that are easy to confuse when read or copied by hand.
 pub const LOOKALIKES: &str = "0Oo1lI|";
 /// Even one-in-a-thousand qualifying passwords fail this many draws less than once in 10^43 requests.
@@ -398,12 +400,13 @@ mod tests {
 
     #[test]
     fn passphrases_state_their_entropy() {
-        let words = DEFAULT_PASSPHRASE_WORDS;
-        let result =
-            generate_passwords(&PasswordRequest::new(Format::Passphrase { words, delimiter: "-".to_owned() })).unwrap();
-        assert_eq!(result.secrets[0].expose().split('-').filter(|word| wordlist().contains(word)).count(), words);
-        assert_eq!(result.entropy_bits, 77.0);
-        assert!(!result.is_weak());
+        for (words, bits) in [(DEFAULT_PASSPHRASE_WORDS, 77.0), (EXPORT_PASSPHRASE_WORDS, 110.0)] {
+            let format = Format::Passphrase { words, delimiter: "-".to_owned() };
+            let result = generate_passwords(&PasswordRequest::new(format)).unwrap();
+            assert_eq!(result.secrets[0].expose().split('-').filter(|word| wordlist().contains(word)).count(), words);
+            assert_eq!(result.entropy_bits, bits);
+            assert!(!result.is_weak());
+        }
     }
 
     #[test]

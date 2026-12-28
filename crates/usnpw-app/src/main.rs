@@ -14,7 +14,7 @@ use std::rc::Rc;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::time::Duration;
 use usnpw_clipboard::{ClipboardHelper, run_helper};
-use usnpw_core::{DEFAULT_PASSPHRASE_WORDS, Format, PasswordRequest, generate_passwords};
+use usnpw_core::{EXPORT_PASSPHRASE_WORDS, Format, PasswordRequest, generate_passwords};
 use usnpw_export::{ExposeSecret, SecretString, decrypt, encrypt, write_new};
 
 // The generated code is not ours to lint.
@@ -280,7 +280,7 @@ fn save(app: &App, state: &mut State) {
     let mut passphrase = SecretString::from(form.get_save_passphrase().to_string());
     let mut generated = None;
     if passphrase.expose_secret().is_empty() {
-        let format = Format::Passphrase { words: DEFAULT_PASSPHRASE_WORDS, delimiter: "-".to_owned() };
+        let format = Format::Passphrase { words: EXPORT_PASSPHRASE_WORDS, delimiter: "-".to_owned() };
         match generate_passwords(&PasswordRequest::new(format)) {
             Ok(result) => {
                 passphrase = SecretString::from(result.secrets[0].expose().to_owned());
