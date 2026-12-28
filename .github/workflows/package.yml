@@ -62,10 +62,10 @@ jobs:
             target: x86_64-pc-windows-msvc
           - os: windows-11-arm
             target: aarch64-pc-windows-msvc
-          # Paused: macOS. One download for both kinds of Mac.
-          # - os: macos-latest
-          #   target: universal-apple-darwin
-          #   build: aarch64-apple-darwin x86_64-apple-darwin
+          # One download for both kinds of Mac.
+          - os: macos-latest
+            target: universal-apple-darwin
+            build: aarch64-apple-darwin x86_64-apple-darwin
           # The oldest system available, because programs built on it also run on newer ones.
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
@@ -129,22 +129,22 @@ jobs:
           path: dist
           if-no-files-found: error
 
-  # Paused: macOS. The Mac package was built and tried on an Apple chip.
-  # intel:
-  #   name: Try on an Intel Mac
-  #   needs: package
-  #   runs-on: macos-15-intel
-  #   steps:
-  #     - name: Checkout
-  #       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  #       with:
-  #         persist-credentials: false
-  #
-  #     - name: Get the package
-  #       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-  #       with:
-  #         name: package-universal-apple-darwin
-  #         path: dist
-  #
-  #     - name: Try it
-  #       run: packaging/try-macos.sh
+  # The Mac package was built and tried on an Apple chip.
+  intel:
+    name: Try on an Intel Mac
+    needs: package
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get the package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-universal-apple-darwin
+          path: dist
+
+      - name: Try it
+        run: packaging/try-macos.sh
