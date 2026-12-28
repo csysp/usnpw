@@ -9,7 +9,8 @@ folder="$(mktemp -d)"
 trap 'rm -rf "$folder"' EXIT
 name="usnpw-$version-sbom"
 mkdir "$folder/$name"
-for target in {x86_64,aarch64}-pc-windows-msvc {x86_64,aarch64}-apple-darwin {x86_64,aarch64}-unknown-linux-gnu; do
+# Paused: macOS. Add {x86_64,aarch64}-apple-darwin when its package is built again.
+for target in {x86_64,aarch64}-pc-windows-msvc {x86_64,aarch64}-unknown-linux-gnu; do
   cargo cyclonedx --quiet --format json --spec-version 1.5 --target "$target"
   for program in cli app; do
     mv "crates/usnpw-$program/usnpw-$program.cdx.json" "$folder/$name/usnpw-$program-$target.cdx.json"
