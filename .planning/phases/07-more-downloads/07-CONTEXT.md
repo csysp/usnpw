@@ -1,6 +1,6 @@
 # Phase 7: More downloads (0.2.1) - Context
 
-**Status:** Planned, waiting for the owner
+**Status:** In progress. The owner published 0.2.0 first, as decided
 
 <domain>
 Ready-made downloads for the systems 0.2.0 leaves out, easy to find from the README. Version 0.2.0 already has them for Windows x64, Macs with an Apple chip, and Linux x64 and ARM. No new features.

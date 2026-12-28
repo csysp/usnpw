@@ -6,11 +6,13 @@ version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
 folder="$(mktemp -d)"
 tar -xzf dist/*.tar.gz -C "$folder"
 command="$(echo "$folder"/*/usnpw)"
+lipo "$command" -verify_arch arm64 x86_64
 test "$("$command" --version)" = "usnpw $version"
 test "$("$command" -l 40 | tr -d '\n' | wc -m | tr -d ' ')" -eq 40
 
 hdiutil attach -quiet -nobrowse -mountpoint "$folder/image" dist/*.dmg
 trap 'hdiutil detach -quiet "$folder/image"' EXIT
+lipo "$folder/image/USnPw.app/Contents/MacOS/usnpw-app" -verify_arch arm64 x86_64
 codesign --verify --strict "$folder/image/USnPw.app"
 "$folder/image/USnPw.app/Contents/MacOS/usnpw-app" &
 app=$!

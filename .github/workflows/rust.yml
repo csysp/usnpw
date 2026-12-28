@@ -1,0 +1,54 @@
+name: Rust
+
+# Tests the programs that a release ships. ci-matrix.yml and release-artifacts.yml run this.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install what the desktop app needs (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libfontconfig-dev libxkbcommon-x11-0
+
+      # The runner's rustup installs the version pinned in rust-toolchain.toml.
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: Lint
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace --locked
+
+      # These overwrite the clipboard and open a window, so they are skipped unless asked for.
+      - name: Test on a desktop (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a cargo test -p usnpw-cli --locked --test clipboard -- --ignored --test-threads=1
+          xvfb-run -a cargo test -p usnpw-app --locked --test desktop -- --ignored --test-threads=1
+
+      - name: Test the clipboard
+        if: runner.os != 'Linux'
+        run: cargo test -p usnpw-cli --locked --test clipboard -- --ignored --test-threads=1
+
+      - name: Test the desktop app
+        if: runner.os != 'Linux'
+        run: cargo test -p usnpw-app --locked --test desktop -- --ignored --test-threads=1

@@ -1,4 +1,4 @@
-; Windows installer. Built by package.py, which passes Version, Files and Output.
+; Windows installer. Built by package.py, which passes Version, System, Files and Output.
 ; It installs for the current user only, so it needs no administrator rights.
 
 [Setup]
@@ -12,15 +12,20 @@ DefaultDirName={localappdata}\usnpw
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
+#if System == "windows-arm64"
+ArchitecturesAllowed=arm64
+ArchitecturesInstallIn64BitMode=arm64
+#else
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+#endif
 MinVersion=10.0
 ChangesEnvironment=yes
 LicenseFile={#Files}\LICENSE.txt
 SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\bin\usnpw-app.exe
 OutputDir={#Output}
-OutputBaseFilename=usnpw-{#Version}-windows-x64-setup
+OutputBaseFilename=usnpw-{#System}-setup
 SolidCompression=yes
 WizardStyle=modern
 
