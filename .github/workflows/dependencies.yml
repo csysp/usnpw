@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: "23 5 * * 1"
   workflow_dispatch:
-  # ci-matrix.yml runs this for pull requests, pushes and releases.
+  # ci-matrix.yml and release-artifacts.yml run this.
   workflow_call:
 
 permissions:

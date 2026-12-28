@@ -5649,7 +5649,7 @@ dependencies = [
 
 [[package]]
 name = "usnpw-app"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "arboard",
  "i-slint-backend-testing",
@@ -5666,7 +5666,7 @@ dependencies = [
 
 [[package]]
 name = "usnpw-cli"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "arboard",
  "clap",
@@ -5683,7 +5683,7 @@ dependencies = [
 
 [[package]]
 name = "usnpw-clipboard"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "arboard",
  "ctrlc",
@@ -5692,7 +5692,7 @@ dependencies = [
 
 [[package]]
 name = "usnpw-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "blake2",
  "getrandom",
@@ -5703,7 +5703,7 @@ dependencies = [
 
 [[package]]
 name = "usnpw-export"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "age",
  "tempfile",

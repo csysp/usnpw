@@ -34,7 +34,12 @@ jobs:
   test:
     name: Test
     needs: check
-    uses: ./.github/workflows/ci-matrix.yml
+    uses: ./.github/workflows/rust.yml
+
+  dependencies:
+    name: Dependencies
+    needs: check
+    uses: ./.github/workflows/dependencies.yml
 
   package:
     name: Package
@@ -43,7 +48,7 @@ jobs:
 
   release:
     name: Sign and draft the release
-    needs: [test, package]
+    needs: [test, dependencies, package]
     runs-on: ubuntu-latest
     permissions:
       contents: write # to create the draft
