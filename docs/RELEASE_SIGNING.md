@@ -106,5 +106,6 @@ Signing stops if the private key does not have the fingerprint in [`packaging/re
 
 - **Windows and macOS do not know the key.** Both show a warning when you first open a download. Only paid certificates from Microsoft's partners and from Apple would change that.
 - **The key is kept in GitHub's secrets.** Whoever can change the workflows can sign with it.
+- **The signature is classical (RSA).** A future large quantum computer could forge it, and the record of where a file was built.
 
 Previous: [Performance](PERFORMANCE.md)

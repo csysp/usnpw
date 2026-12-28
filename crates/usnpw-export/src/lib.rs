@@ -123,7 +123,13 @@ mod tests {
     #[test]
     fn round_trips_at_the_real_cost() {
         let file = encrypt(TEXT, &passphrase("correct horse battery")).unwrap();
-        assert!(file.starts_with(b"age-encryption.org/v1\n-> scrypt "));
+        // The passphrase is the only way in, at the documented cost: no public key that could be broken instead.
+        let text = String::from_utf8_lossy(&file);
+        let (header, _) = text.split_once("\n---").unwrap();
+        let recipients: Vec<_> = header.lines().filter(|line| line.starts_with("-> ")).collect();
+        assert!(header.starts_with("age-encryption.org/v1\n"));
+        assert_eq!(recipients.len(), 1, "{header}");
+        assert!(recipients[0].starts_with("-> scrypt ") && recipients[0].ends_with(" 18"), "{header}");
         assert!(!file.windows(7).any(|part| part == b"hunter2"));
         assert_eq!(decrypt(&file, passphrase("correct horse battery")).unwrap().as_slice(), TEXT);
     }

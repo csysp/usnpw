@@ -17,6 +17,8 @@ You are asked for a passphrase of at least 12 characters, twice. Leave it blank 
 
 usnpw checks only the length. A long passphrase can still be easy to guess, and whoever has a copy of the file can try as often as they like. Every try costs them 256 MiB of memory, which slows them down.
 
+A file contains no public-key cryptography, so a quantum computer has nothing to break but the passphrase.
+
 ## The file
 
 - **It holds exactly what would have been printed**, so `--json` and `--show-meta` work with it.
