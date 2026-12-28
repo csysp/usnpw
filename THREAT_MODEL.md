@@ -79,4 +79,18 @@ Out of scope:
 10. The window toolkit cannot wipe text. A secret shown in the desktop app, or a passphrase typed into it, may stay in memory until the app closes.
 11. The desktop app does not block screenshots or screen sharing.
 
-Learn more: [Architecture](docs/ARCHITECTURE.md), [AI agents](docs/AI_AGENTS.md), [Encrypted export](docs/ENCRYPTED_EXPORT.md)
+## Quantum computers
+
+**Encrypted exports use a passphrase and no public-key cryptography**, so there is nothing in them for Shor's algorithm to break. A file is as strong as its passphrase. Grover's algorithm needs fewer guesses in theory, but gives no practical gain at the default strengths.
+
+**The signatures on our releases are classical (RSA).** A future large quantum computer could forge them, and also the records of where a file was built and the signatures in the git history.
+
+Outside this project's control:
+
+- how a website stores and transmits your password
+- what a secret is used for: a wallet can be broken through its own keys, without guessing its mnemonic
+- GitHub, Sigstore, crates.io and TLS
+- the random source of the operating system
+- passphrases that people choose
+
+Learn more: [Architecture](docs/ARCHITECTURE.md), [AI agents](docs/AI_AGENTS.md), [Encrypted export](docs/ENCRYPTED_EXPORT.md), [Post-quantum review](docs/research/POST_QUANTUM.md)
