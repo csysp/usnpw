@@ -62,10 +62,10 @@
 
 ### Release
 
-- [ ] **REL-01**: Tagged releases ship CLI and GUI for Windows x64, macOS arm64, and Linux x64 and arm64
-- [ ] **REL-02**: Artifacts have checksums, signatures, build provenance and an SBOM
-- [ ] **REL-03**: CI fails on vulnerable, unlicensed or unexpected dependencies, and actions are pinned by commit
-- [ ] **REL-04**: The signing key's fingerprint is published somewhere other than the release itself
+- [x] **REL-01**: Tagged releases ship CLI and GUI for Windows x64, macOS arm64, and Linux x64 and arm64
+- [x] **REL-02**: Artifacts have checksums, signatures, build provenance and an SBOM
+- [x] **REL-03**: CI fails on vulnerable, unlicensed or unexpected dependencies, and actions are pinned by commit
+- [x] **REL-04**: The signing key's fingerprint is published somewhere other than the release itself
 - [ ] **REL-06**: A release does not wait for jobs that it does not need
 - [ ] **REL-07**: Macs with an Intel processor have a ready-made download
 - [ ] **REL-08**: Windows on ARM has a ready-made download
@@ -124,10 +124,10 @@
 | GUI-02 | Phase 5 | Complete |
 | GUI-03 | Phase 5 | Complete |
 | GUI-04 | Phase 5 | Complete |
-| REL-01 | Phase 6 | Pending |
-| REL-02 | Phase 6 | Pending |
-| REL-03 | Phase 6 | Pending |
-| REL-04 | Phase 6 | Pending |
+| REL-01 | Phase 6 | Complete |
+| REL-02 | Phase 6 | Complete |
+| REL-03 | Phase 6 | Complete |
+| REL-04 | Phase 6 | Complete |
 | REL-06 | Phase 7 | Pending |
 | REL-07 | Phase 7 | Pending |
 | REL-08 | Phase 7 | Pending |
