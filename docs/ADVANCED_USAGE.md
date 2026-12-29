@@ -43,6 +43,10 @@ usnpw --format bip39 --words 12
 usnpw --max-entropy
 ```
 
+`crock32` and `crock32check` follow [Crockford's definition](https://www.crockford.com/base32.html): the bytes are one integer, padded with zero bits on the left, and the check symbol is that integer modulo 37.
+
+> **Note:** the Python version, and the Rust version up to 0.2.1, pad on the right. For most lengths, other tools read a different number from that text. Lengths that are a multiple of 5 bytes are the same in both.
+
 `--max-entropy` is a preset: 512 random bits as `base64url`. `--group` splits a result into blocks, except for `uuid` and `bip39` and with this preset.
 
 A hash does not add strength. `--format sha512 --bytes 1` prints a long text that has only 256 possible values, and you are warned.

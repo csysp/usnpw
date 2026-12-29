@@ -1,4 +1,4 @@
-//! Holds this crate to the Python reference. Regenerate with `python tools/gen_vectors.py`.
+//! Holds this crate to the Python reference, and to Crockford's definition for Base32. Regenerate with `python tools/gen_vectors.py`.
 
 #![allow(clippy::unwrap_used, clippy::panic)]
 

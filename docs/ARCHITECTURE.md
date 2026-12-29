@@ -45,7 +45,7 @@ It uses the standard library only.
 | `src/secret.rs` | text that is wiped when dropped and hidden from debug output |
 | `src/password.rs`, `src/encode.rs`, `src/bip39.rs` | passwords, passphrases, tokens, encodings and mnemonics |
 | `src/username.rs`, `src/schemes.rs`, `src/pools.rs`, `src/platform.rs` | usernames |
-| `tests/vectors.tsv` | expected results, written by the Python version with `tools/gen_vectors.py` |
+| `tests/vectors.tsv` | expected results, written by the Python version with `tools/gen_vectors.py`; Crockford Base32 follows the published definition instead |
 
 ## The Rust command
 
