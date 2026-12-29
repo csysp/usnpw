@@ -52,6 +52,7 @@ See REQUIREMENTS.md.
 | Slint for the GUI | GPL-3.0 option, no webview, secrets never enter a JavaScript heap | Approved by owner 2026-12-27; packaging and screen-reader spike in Phase 5 |
 | Agents get secrets delivered elsewhere, not returned (proposed) | Anything returned to a model can persist in transcripts and logs | — Pending, owner to decide before Phase 3 |
 | `age` file format for encrypted export (proposed) | Published format that other tools can open; nothing home-made | — Pending |
+| No Apple or Windows certificates; GPG signature and checksums instead | Apple ($99 a year) and most Windows routes tie a legal identity to a privacy tool; Windows warns until reputation builds even when signed. Cost: both systems warn on first open, so Phase 6 success criterion 3 is dropped | Decided by owner 2026-12-29 |
 
 ---
-*Last updated: 2026-12-27 after initialization*
+*Last updated: 2026-12-29 after the signing decision*
