@@ -31,7 +31,7 @@
 
 - 8.4% of default passwords lack one of the four character classes, so some sites will reject them (GEN-01).
 - `--show-meta` shows a pattern score labelled as entropy. Entropy belongs to the generator, not to one output (CORE-05).
-- `crock32check` pads bits on the right, so its check symbol differs from Crockford's integer-based definition. Other tools will not validate it. Decide in Phase 2 whether to match the published definition.
+- `crock32check` pads bits on the right, so its text and check symbol differ from Crockford's integer-based definition. Other tools accept the check symbol but read a different number. `crock32` has the same padding. Fixed in the Rust core on 2026-12-29; the Python version is unchanged.
 - GitHub Actions are pinned by tag, not commit, and the release job has write access.
 - The GPG public key ships beside the files it verifies, so it does not protect against a compromised release (REL-04).
 - Usernames are unique within one run only. The tool keeps no history, by design.
