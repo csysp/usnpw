@@ -1,6 +1,6 @@
 # Post-quantum review
 
-Research and plan, not a promise. Written on 2026-12-27 against commit `12c0fd6`. Nothing here has been built, and the owner decides what will be.
+Research and plan, not a promise. Written on 2026-12-27 against commit `12c0fd6`. **Updated on 2026-12-29** against commit `5c76225`, after a fourth round of research; see [what changed](#update-of-2026-12-29). Where the update and the older text differ, the update holds. The owner decides what gets built.
 
 ## Summary
 
@@ -25,6 +25,69 @@ Research and plan, not a promise. Written on 2026-12-27 against commit `12c0fd6`
 No new crate, no change of file format and no network code is needed.
 
 > **Note on timing:** a `v0.2.0` tag exists and its release run was queued when this was written. That release will carry the RSA signature only. See [decision 1](#decisions-for-the-owner).
+
+## Update of 2026-12-29
+
+**The secrets and export files are still sound. The second release signature has become more urgent, and the build records are now the weakest signature, not the GPG key.**
+
+### An advisory that the first three rounds missed
+
+On 2 December 2026 the NSA told operators of national security systems to move to post-quantum cryptography immediately. AI companies had disclosed discoveries "that impact the security of some cryptographic systems currently in use" [S19].
+
+| | |
+|---|---|
+| **Established** | The advisory lists EdDSA, and elliptic curves other than P-384 and P-521, among the algorithms to look for. It accepts RSA with 3,072 bits or P-384 as a base for roots [S19]. Chrome intends to stop trusting P-256 keys of certificate authorities on 15 March 2027 [S19]. A joint statement of US agencies sees no "immediate and widespread threat" [S19]. |
+| **Interpretation** | Valsorda reads this as: 256-bit curves (P-256, Ed25519) "are likely broken or significantly weaker than we thought", by a *classical* attack [S19]. Others disagree: a former NSA director for cybersecurity said that elliptic curves remain solid [S20]. |
+| **Unknown** | No agency or company has named the algorithm, and no attack has been published. |
+
+This is not only a question for a future quantum computer, so "broken by Shor" is no longer the whole answer for these signatures:
+
+| Signature | Algorithm, checked on v0.2.0 | Now |
+|---|---|---|
+| `SHA256SUMS.asc` | RSA-4096 | not among the algorithms the advisory lists; still breakable by Shor |
+| Build record (C4) | the workflow's certificate holds an **ECDSA P-256** key | **in doubt**, and breakable by Shor |
+| Agent commits (C5) | SSH with **Ed25519**, all 41 found | **in doubt**, and breakable by Shor |
+| Release tags | none of the version tags is signed | nothing to break, and nothing to check |
+
+**For users:** the GPG signature is the check to rely on. The build record is a useful addition, not a replacement.
+
+**Not affected:** passwords, passphrases, tokens, hashes and export files. They contain no elliptic curves. `age` brings `p256` and `x25519-dalek` along, but USnPw does not use them.
+
+### Other news
+
+- **RSA estimates fell again.** Finding 3 cites fewer than a million qubits for RSA-2048. Two preprints from 2026 go lower: under 100,000 [S21], and about 23,000 "cat qubits" in 3.14 days [S22]. Both assume hardware that does not exist, and neither abstract gives a figure for RSA-4096. This argues for having the second key in place early.
+- **A quantum attack on lattices** was published on 30 November 2026. According to Valsorda it is "completely theoretical" [S19]. Lattices are the basis of ML-DSA. SLH-DSA, recommended here, does not use them.
+- **GnuPG** plans post-quantum signatures for "early Summer 2027" [S23]. Finding 4 gave no date.
+- **Sigstore** plans to move the keys that anchor its trust from P-256 to P-384 in the week of 15 March 2027 [S24]. That does not by itself change the P-256 key in our build records.
+- **Minisign 2** came out early because of the advisory. Its author would have liked more time to choose the algorithm, but calls SLH-DSA "a conservative hash-based scheme" [S25]. No audit was found.
+- **Debian** carries Minisign 0.12, and 0.11 in its older release [S26]. Neither can check the new signatures, so Debian users would need a download or `rsign2`.
+- **NIST** has said that a faster timeline than the one in finding 3 will follow [S20]. The log below had rejected this for lack of confirmation. A second source now supports it, but NIST's own text was not read.
+
+### What this changes
+
+| | Before | Now |
+|---|---|---|
+| Second signature (pull request 4) | worth doing; waiting until July 2027 costs little | **do it next.** It is the only signature here that rests on neither RSA nor elliptic curves |
+| Its algorithm | SLH-DSA with Minisign 2 | the same, with stronger reasons. **Do not** make an Ed25519 key for the sake of older Minisign versions |
+| The GPG key | replace it when possible | keep RSA-4096. **Do not** move to an Ed25519 or P-256 key |
+| Documentation | names a future quantum computer as the only risk | needs one more statement, below |
+| Next review | July 2027 | **mid-March 2027**, then July |
+
+### Where the plan stands
+
+| Step | State |
+|---|---|
+| 1. Preset description | done, [#7](https://github.com/csysp/usnpw/pull/7) |
+| 2. Documentation and format test | done, [#9](https://github.com/csysp/usnpw/pull/9) |
+| 3. Ten words for exports | done, [#10](https://github.com/csysp/usnpw/pull/10); not in v0.2.0 |
+| **3a. Wording on elliptic curves** (new) | open |
+| 4. Second signature | open; needs the owner's key |
+
+**Step 3a.** In `docs/RELEASE_SIGNING.md` and the "Quantum computers" section of `THREAT_MODEL.md`, add:
+
+> The build records are signed with a 256-bit elliptic curve (P-256). Since December 2026 there are official warnings, without details, that some cryptography in use is weaker than believed. Rely on the GPG signature, and treat the build record as an addition.
+
+*Accept when:* both pages say this, neither says that P-256 is broken, and no other text recommends the build record alone. *Effort:* under an hour.
 
 ## Terms
 
@@ -69,8 +132,8 @@ No new crate, no change of file format and no network code is needed.
 | C1 | `SHA256SUMS`, `release-artifacts.yml` | SHA-256 | downloads, while the release is offered | collisions, second preimages | Weakened in theory; Category 2 or better |
 | C2 | `SHA256SUMS.asc`, `packaging/sign.sh` | **RSA-4096**, made 2026-02-15, no expiry | the origin of a release, while it is offered | whoever can swap a download | **Broken by Shor** |
 | C3 | The key's fingerprint, `release-key-fingerprint.txt` | OpenPGP version 4, so SHA-1 | the match between key and documentation | a second key with the same fingerprint | Weakened in theory only. It also cannot help once C2 is broken: the real private key can be computed |
-| C4 | Build records, `actions/attest` | Sigstore's public service, classical signatures | where a file was built | as C2 | **Broken by Shor** |
-| C5 | Commits and tags | GitHub merges: RSA. Agent commits: SSH with Ed25519 | history | whoever can write to the repository | **Broken by Shor** |
+| C4 | Build records, `actions/attest` | Sigstore's public service, classical signatures | where a file was built | as C2 | **Broken by Shor**; P-256, [in doubt today](#update-of-2026-12-29) |
+| C5 | Commits and tags | GitHub merges: RSA. Agent commits: SSH with Ed25519 | history | whoever can write to the repository | **Broken by Shor**; Ed25519 [in doubt today](#update-of-2026-12-29) |
 | C6 | Git objects, and actions pinned by commit | SHA-1 | that the pinned code is the reviewed code | collisions, a classical problem | Weakened in theory; no Shor |
 | C7 | Crates, `Cargo.lock` | SHA-256 for each of the 650 published packages | that a build uses the reviewed code | second preimages | Unaffected in practice |
 | C8 | Downloads of crates, tools, actions and Rust | TLS | the first download of anything not pinned | someone on the network path | **Broken by Shor** where certificates are classical. The contents are public, so recording them gains nothing |
@@ -223,17 +286,17 @@ There is no accepted standard for calling a password tool "post-quantum secure".
 
 > A release of USnPw is **quantum-ready** when no secret it makes or stores depends on public-key cryptography, every default reaches its stated strength, its origin can be checked with a standardised post-quantum signature, and its documentation names what remains classical.
 
-| # | Check | How to test | Today |
+| # | Check | How to test | On 2026-12-29 |
 |---|---|---|---|
-| 1 | An export has exactly one recipient entry, `scrypt` with cost 18 | unit test in `usnpw-export` | true; the test covers only the start of the header |
+| 1 | An export has exactly one recipient entry, `scrypt` with cost 18 | unit test in `usnpw-export` | yes, since #9 |
 | 2 | Symmetric keys and hashes used for security have at least 128 bits | this inventory, reviewed when `age` changes version | yes |
 | 3 | Secrets come only from the system's generator, and a failure is an error | existing tests, `random.rs` and `password.rs` | yes |
 | 4 | Hashing never raises the stated strength | existing test `hashing_does_not_add_entropy` | yes |
-| 5 | Default secrets have at least 75 bits, and generated export passphrases at least 110 | unit tests | **no**, exports have 77 |
+| 5 | Default secrets have at least 75 bits, and generated export passphrases at least 110 | unit tests | yes, since #10; v0.2.0 still makes 77 |
 | 6 | `SHA256SUMS` has a valid SLH-DSA signature, checked with two independent programs | before each release is published | **no** |
 | 7 | That key was never stored on GitHub, and its public half is in the repository and in at least one place outside GitHub | the owner confirms | **no** |
-| 8 | The documentation lists what is still classical | review | **no** |
-| 9 | No text claims more than this | read every result of `grep -ri quantum` | **no**, `pwgen_cli.py:29` |
+| 8 | The documentation lists what is still classical | review | mostly; step 3a is open |
+| 9 | No text claims more than this | read every result of `grep -ri quantum` | yes, since #7 |
 
 ### Wording
 
@@ -291,10 +354,12 @@ One pull request each, in this order. Each stands on its own.
 
 ### 5. Review, not a pull request
 
-Look again in **July 2027**, or earlier if one of these happens:
+Look again in **mid-March 2027** and in **July 2027**, or earlier if one of these happens:
 
 | When | Then |
 |---|---|
+| The algorithm behind the NSA's advisory is named, or an attack is published | revise the update of 2026-12-29 at once |
+| RSA is named as well | the second signature becomes the only reliable one: do not publish a release without it |
 | Sigstore's post-quantum service opens (target: mid-2027) and `actions/attest` uses it | update the action, and the documentation |
 | GnuPG can make post-quantum signatures | consider a new GPG key |
 | GitHub verifies post-quantum commit signatures | consider them for commits and tags |
@@ -306,21 +371,22 @@ Look again in **July 2027**, or earlier if one of these happens:
 1. **v0.2.0.** Publish it with the RSA signature only, or keep it as a draft until pull request 4 is merged? *Recommended: publish. The risk is years away, and nothing in the release is wrong.*
 2. **Ten words for exports?** *Recommended: yes. It is cheap, but it is not urgent.*
 3. **Who holds the second key, and where?** *Recommended: the owner, offline, with a backup.* If nobody can commit to that, signing in the workflow still gives the quantum gain, but not the protection from a stolen account.
-4. **Adopt Minisign 2 now, or wait?** *Recommended: now, beside GPG. If its youth is a concern, wait for the July 2027 review; little is lost.*
+4. **Adopt Minisign 2 now, or wait?** *Recommended: now, beside GPG. Since the update, waiting is no longer recommended.*
 5. **Which place outside GitHub** publishes the keys? `REL-04` in `.planning/REQUIREMENTS.md` already asks for the fingerprint to appear outside the release itself.
 
 ## Open questions
 
-- **CNSA 2.0** was not read. The NSA's server refused the download, so statements about it rest on secondary sources. No recommendation depends on it.
+- **Which algorithm the NSA's advisory is about.** See the update.
+- **CNSA 2.0 and the advisory itself** were not read. The NSA's servers refused the downloads, on both dates, so statements about them rest on quotations in other sources. No recommendation depends on CNSA 2.0. The urgency of the second signature does depend on the advisory.
 - **GitHub and post-quantum commit signatures.** User discussions from late 2026 say that GitHub does not accept them. No official statement was found, and GitHub's list of supported key types was not checked.
 - **Scrypt on a quantum computer.** No complete circuit has been published. The estimate in finding 2 is ours.
 - **The original `minisign` 2.0.1 program** was not run, only the Rust and Go versions. The Go project tests itself against files made by version 2.0.
-- **Which Linux distributions carry Minisign 2** was not checked.
+- **Which Linux distributions other than Debian carry Minisign 2** was not settled.
 - **The next RSA estimates.** They have fallen quickly, which argues for having the second key in place early.
 
 ## Sources
 
-All read on 2026-12-27.
+S1 to S18 were read on 2026-12-27, S19 to S26 on 2026-12-29.
 
 | | Source | Kind |
 |---|---|---|
@@ -342,12 +408,20 @@ All read on 2026-12-27.
 | S16 | [OpenSSH release notes](https://www.openssh.org/releasenotes.html), 10.4 and 10.6 | project statement |
 | S17 | [OpenSSL 3.5 release notes](https://openssl-library.org/news/openssl-3.5-notes), seen as a search result only | project statement |
 | S18 | [Minisign](https://jedisct1.github.io/minisign/), and the source of `rsign2` 0.7.0 and `aead.dev/minisign` 0.4.0 | project statement, source code |
+| S19 | Valsorda, [What to Make of the NSA Advisory](https://words.filippo.io/nsa-advisory/), 2026-12-02, with quotations from the [press release](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/), the joint statement and the [advisory PP-26-4956](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) | expert analysis; the originals were blocked |
+| S20 | Ivezic, [What I'm Hearing About a Possible P-256 Break](https://postquantum.com/post-quantum/is-p256-broken/) and [an overview of responses](https://postquantum.com/pqc-migration-timelines/pqc-response-nsa-warning/), updated 2026-12-27 | commentary, partly from unnamed sources |
+| S21 | [The Pinnacle Architecture](https://arxiv.org/abs/2602.11457), February 2026; abstract | **preprint** |
+| S22 | [Shor's algorithm compiled on cat qubits](https://arxiv.org/abs/2610.37839), October 2026; abstract | **preprint** |
+| S23 | Koch on [gnupg-devel](http://www.mail-archive.com/gnupg-devel@gnupg.org/msg01105.html), 2026-12-03 | project statement, seen as a search result only |
+| S24 | Sigstore, [root-signing issue 511](https://github.com/sigstore/root-signing-staging/issues/511) and [community issue 807](https://github.com/sigstore/community/issues/807) | project plans, seen as search results only |
+| S25 | Denis, [Minisign 2 is here](https://00f.net/2026/12/04/minisign2/), 2026-12-04 | project statement |
+| S26 | [Debian's package page](https://packages.debian.org/sid/misc/minisign) | seen as a search result only |
 
 Also read: [FIPS 205](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf) in part, Grassl and others on [Grover against AES](https://arxiv.org/abs/1512.04965), Valsorda on [quantum timelines](https://words.filippo.io/crqc-timeline/), GitHub's documentation of [artifact attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations), and the source of `age` 1.4.0.
 
 ## Appendix: research log
 
-All work took place on 2026-12-27.
+Rounds 1 to 3 took place on 2026-12-27, round 4 on 2026-12-29.
 
 ### Starting points, checked again
 
@@ -402,10 +476,28 @@ All work took place on 2026-12-27.
 
 A final search on Sigstore's schedule, OpenSSL, GitHub commit signatures and scrypt changed nothing, so the research stopped there.
 
+### Round 4, independent check on 2026-12-29
+
+| Check | Outcome |
+|---|---|
+| The published v0.2.0 | GPG signature good, RSA-4096, fingerprint as documented; the checksum of the Linux x64 archive matches |
+| The estimates in finding 2 | recalculated: 2^23 calls per guess, about 162,000 years, 2^115 and 2^148 gates. Confirmed |
+| Steps 1 to 3 | present in the code; the tests of `usnpw-core` and `usnpw-export` and `cargo deny` pass |
+| "All classical signatures are equal here" | **disproved.** The build record uses P-256 and agent commits use Ed25519; the GPG key uses neither |
+| "Only a quantum computer threatens the signatures" | **no longer safe to say**, because of the NSA's advisory |
+| "Waiting until July 2027 costs little" | **withdrawn** |
+| "Fewer than a million qubits is the current estimate" | **outdated** |
+| "GnuPG has no plan for post-quantum signatures" | it has, for early summer 2027 |
+| GitHub verifies post-quantum commits | still no sign of it |
+| Minisign 2 audited, or a flaw found | neither found |
+
+**Changed:** the order and urgency, not the direction. Step 3a was added, and advice against moving to elliptic curves. No finding about secrets or export files changed.
+
 ### Sources that could not be used
 
 | Source | Reason |
 |---|---|
-| NSA, CNSA 2.0 algorithms | the server refused the download |
+| NSA: CNSA 2.0, the advisory of December 2026 and its press release | the servers refused the downloads |
+| `www.mail-archive.com` | could not be reached, although allowed |
 | NIST, IETF, BSI, GnuPG and others | blocked at first; read after the owner allowed them |
 | The `minisign` repository on GitHub | outside this session's access; the project's website and the published packages were used |
