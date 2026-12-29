@@ -85,6 +85,8 @@ Out of scope:
 
 **The signatures on our releases are classical (RSA).** A future large quantum computer could forge them, and also the records of where a file was built and the signatures in the git history.
 
+**The build records use a 256-bit elliptic curve (P-256), and some commits are signed with another (Ed25519).** Since December 2026 there are official warnings, without details, that some cryptography in use is weaker than believed. Rely on the GPG signature of a release, and treat its build record as an addition.
+
 Outside this project's control:
 
 - how a website stores and transmits your password
