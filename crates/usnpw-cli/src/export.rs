@@ -5,7 +5,7 @@ use crate::failure::Failure;
 use std::fs::File;
 use std::io::{self, IsTerminal, Read, Write};
 use std::path::Path;
-use usnpw_core::{DEFAULT_PASSPHRASE_WORDS, Format, PasswordRequest, Secret, generate_passwords};
+use usnpw_core::{EXPORT_PASSPHRASE_WORDS, Format, PasswordRequest, Secret, generate_passwords};
 use usnpw_export::{Error, SecretString, decrypt, encrypt, write_new};
 use zeroize::Zeroizing;
 
@@ -62,7 +62,7 @@ fn new_passphrase(piped: bool) -> Result<(SecretString, Option<Secret>), Failure
     }
     let first = prompt("Passphrase for the file (leave blank to generate one): ")?;
     if first.expose_secret().is_empty() {
-        let format = Format::Passphrase { words: DEFAULT_PASSPHRASE_WORDS, delimiter: "-".to_owned() };
+        let format = Format::Passphrase { words: EXPORT_PASSPHRASE_WORDS, delimiter: "-".to_owned() };
         let secret = generate_passwords(&PasswordRequest::new(format))?.secrets.swap_remove(0);
         return Ok((SecretString::from(secret.expose().to_owned()), Some(secret)));
     }

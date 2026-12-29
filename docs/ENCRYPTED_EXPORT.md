@@ -11,7 +11,7 @@ usnpw decrypt github.age
 
 ## The passphrase
 
-You are asked for a passphrase of at least 12 characters, twice. Leave it blank to have one of seven random words, 77 bits, made for you and shown once.
+You are asked for a passphrase of at least 12 characters, twice. Leave it blank to have one of ten random words, 110 bits, made for you and shown once.
 
 > **Note:** without the passphrase there is no way to open the file.
 
