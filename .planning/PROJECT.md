@@ -52,6 +52,7 @@ See REQUIREMENTS.md.
 | Slint for the GUI | GPL-3.0 option, no webview, secrets never enter a JavaScript heap | Approved by owner 2026-12-27; packaging and screen-reader spike in Phase 5 |
 | Agents get secrets delivered elsewhere, not returned (proposed) | Anything returned to a model can persist in transcripts and logs | — Pending, owner to decide before Phase 3 |
 | `age` file format for encrypted export (proposed) | Published format that other tools can open; nothing home-made | — Pending |
+| Match Crockford's published definition in `crock32` and `crock32check` (new core) | Padding on the right makes other tools read a different number, although the check symbol still validates for the text as printed | Approved by owner 2026-12-29; not yet implemented, note the output change in the release notes |
 
 ---
-*Last updated: 2026-12-27 after initialization*
+*Last updated: 2026-12-29 after the Crockford Base32 decision*
