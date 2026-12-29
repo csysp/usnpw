@@ -53,6 +53,7 @@ See REQUIREMENTS.md.
 | Agents get secrets delivered elsewhere, not returned (proposed) | Anything returned to a model can persist in transcripts and logs | — Pending, owner to decide before Phase 3 |
 | `age` file format for encrypted export (proposed) | Published format that other tools can open; nothing home-made | — Pending |
 | No Apple or Windows certificates; GPG signature and checksums instead | Apple ($99 a year) and most Windows routes tie a legal identity to a privacy tool; Windows warns until reputation builds even when signed. Cost: both systems warn on first open, so Phase 6 success criterion 3 is dropped | Decided by owner 2026-12-29 |
+| Match Crockford's published definition in `crock32` and `crock32check` (new core) | Padding on the right makes other tools read a different number, although the check symbol still validates for the text as printed | Approved by owner 2026-12-29; implemented in the Rust core, Python output unchanged; note the output change in the next release notes |
 
 ---
-*Last updated: 2026-12-29 after the signing decision*
+*Last updated: 2026-12-29 after the signing and Crockford Base32 decisions*

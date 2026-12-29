@@ -9,10 +9,10 @@ pub enum Encoding {
     Base64,
     /// URL-safe alphabet, no padding.
     Base64Url,
-    /// Crockford's alphabet over the byte stream, zero bits appended to fill the last character.
+    /// Crockford Base32: the bytes as one big-endian integer, zero-extended on the left to a multiple
+    /// of 5 bits. Leading zeros are kept, so the length depends only on the number of bytes.
     Crock32,
-    /// `Crock32` plus a mod-37 check character over that text. This is USnPw's own checksum: Crockford
-    /// defines his over an integer, so other tools will not accept it.
+    /// `Crock32` plus Crockford's check symbol, the integer modulo 37.
     Crock32Check,
     Base58,
     /// Base58 with a 4-byte double SHA-256 checksum and no version byte.
@@ -50,15 +50,15 @@ impl Encoding {
                     out.push(char::from(b"0123456789abcdef"[usize::from(byte & 15)]));
                 }),
                 Self::Base64 => {
-                    push_bits(out, data, 6, BASE64);
+                    push_bits(out, data, 6, 0, BASE64);
                     while out.len() % 4 != 0 {
                         out.push('=');
                     }
                 }
-                Self::Base64Url => push_bits(out, data, 6, BASE64URL),
-                Self::Crock32 => push_bits(out, data, 5, CROCK32),
+                Self::Base64Url => push_bits(out, data, 6, 0, BASE64URL),
+                Self::Crock32 => push_crock32(out, data),
                 Self::Crock32Check => {
-                    push_bits(out, data, 5, CROCK32);
+                    push_crock32(out, data);
                     let check = out.bytes().fold(0, |sum, ch| {
                         let value = CROCK32.iter().position(|&c| c == ch).unwrap_or_default();
                         (sum * 32 + value) % 37
@@ -79,10 +79,17 @@ impl Encoding {
     }
 }
 
-/// Emits `width` bits at a time, most significant first, appending zero bits to complete the last group.
-fn push_bits(out: &mut String, data: &[u8], width: u32, alphabet: &[u8]) {
+fn push_crock32(out: &mut String, data: &[u8]) {
+    // Each byte leaves 3 bits over, and 2 zero bits complete them to 5.
+    let leading = (data.len() % 5 * 2 % 5) as u32;
+    push_bits(out, data, 5, leading, CROCK32);
+}
+
+/// Emits `width` bits at a time, most significant first, after `leading` zero bits (fewer than `width`).
+/// Appends zero bits to complete the last group.
+fn push_bits(out: &mut String, data: &[u8], width: u32, leading: u32, alphabet: &[u8]) {
     let mask = (1_u32 << width) - 1;
-    let (mut pending, mut bits) = (0_u32, 0);
+    let (mut pending, mut bits) = (0_u32, leading);
     for &byte in data {
         pending = (pending << 8 | u32::from(byte)) & 0xFFFF;
         bits += 8;

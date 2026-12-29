@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Write the test vectors that hold the Rust core to the Python reference.
 
+Crockford Base32 is the exception: the Rust core follows the published definition,
+and the Python version keeps its older output, which pads on the right.
+
 Usage: python tools/gen_vectors.py [--check]
 """
 from __future__ import annotations
@@ -30,11 +33,26 @@ def _inputs() -> list[bytes]:
     return fixed + varied
 
 
+def _crockford(data: bytes, check: bool) -> str:
+    """Crockford's definition: encode an integer, with its value modulo 37 as the check symbol."""
+    symbols = "0123456789ABCDEFGHJKMNPQRSTVWXYZ*~$=U"
+    value = int.from_bytes(data, "big")
+    length = (len(data) * 8 + 4) // 5
+    text = "".join(symbols[value >> 5 * i & 31] for i in reversed(range(length)))
+    return text + symbols[value % 37] if check else text
+
+
+def _encode(data: bytes, name: str) -> str:
+    if name in ("crock32", "crock32check"):
+        return _crockford(data, check=name == "crock32check")
+    return engine.encode_bytes_by_name(data, name)
+
+
 def build() -> str:
     rows: list[tuple[str, ...]] = []
     for data in _inputs():
         for name in engine.OUT_ENC_CHOICES:
-            rows.append(("encode", name, data.hex(), engine.encode_bytes_by_name(data, name)))
+            rows.append(("encode", name, data.hex(), _encode(data, name)))
         for name in HASHES:
             rows.append(("hash", name, data.hex(), hashlib.new(name, data).hexdigest()))
     words = engine.load_bip39_wordlist(engine.BIP39_DEFAULT_WORDLIST)
