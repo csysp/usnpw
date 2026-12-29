@@ -74,6 +74,8 @@ GitHub records which workflow built each file, from which commit. With the [GitH
 gh attestation verify usnpw-0.2.0-linux-x64.deb --repo csysp/usnpw
 ```
 
+> **Note:** do this in addition to the GPG check, not instead of it. See [what is not covered](#what-is-not-covered).
+
 ## Make a release
 
 1. Set the version in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, and merge both.
@@ -107,5 +109,6 @@ Signing stops if the private key does not have the fingerprint in [`packaging/re
 - **Windows and macOS do not know the key.** Both show a warning when you first open a download. Only paid certificates from Microsoft's partners and from Apple would change that.
 - **The key is kept in GitHub's secrets.** Whoever can change the workflows can sign with it.
 - **The signature is classical (RSA).** A future large quantum computer could forge it, and the record of where a file was built.
+- **The build record rests on a 256-bit elliptic curve (P-256).** Since December 2026 there are official warnings, without details, that some cryptography in use is weaker than believed. Rely on the GPG signature, and treat the build record as an addition.
 
 Previous: [Performance](PERFORMANCE.md)

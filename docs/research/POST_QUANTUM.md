@@ -70,7 +70,7 @@ This is not only a question for a future quantum computer, so "broken by Shor" i
 | Second signature (pull request 4) | worth doing; waiting until July 2027 costs little | **do it next.** It is the only signature here that rests on neither RSA nor elliptic curves |
 | Its algorithm | SLH-DSA with Minisign 2 | the same, with stronger reasons. **Do not** make an Ed25519 key for the sake of older Minisign versions |
 | The GPG key | replace it when possible | keep RSA-4096. **Do not** move to an Ed25519 or P-256 key |
-| Documentation | names a future quantum computer as the only risk | needs one more statement, below |
+| Documentation | names a future quantum computer as the only risk | one more statement, below |
 | Next review | July 2027 | **mid-March 2027**, then July |
 
 ### Where the plan stands
@@ -80,10 +80,10 @@ This is not only a question for a future quantum computer, so "broken by Shor" i
 | 1. Preset description | done, [#7](https://github.com/csysp/usnpw/pull/7) |
 | 2. Documentation and format test | done, [#9](https://github.com/csysp/usnpw/pull/9) |
 | 3. Ten words for exports | done, [#10](https://github.com/csysp/usnpw/pull/10); not in v0.2.0 |
-| **3a. Wording on elliptic curves** (new) | open |
+| 3a. Wording on elliptic curves (new) | done, together with this update |
 | 4. Second signature | open; needs the owner's key |
 
-**Step 3a.** In `docs/RELEASE_SIGNING.md` and the "Quantum computers" section of `THREAT_MODEL.md`, add:
+**Step 3a.** In `docs/RELEASE_SIGNING.md` and the "Quantum computers" section of `THREAT_MODEL.md`, say in substance:
 
 > The build records are signed with a 256-bit elliptic curve (P-256). Since December 2026 there are official warnings, without details, that some cryptography in use is weaker than believed. Rely on the GPG signature, and treat the build record as an addition.
 
@@ -295,7 +295,7 @@ There is no accepted standard for calling a password tool "post-quantum secure".
 | 5 | Default secrets have at least 75 bits, and generated export passphrases at least 110 | unit tests | yes, since #10; v0.2.0 still makes 77 |
 | 6 | `SHA256SUMS` has a valid SLH-DSA signature, checked with two independent programs | before each release is published | **no** |
 | 7 | That key was never stored on GitHub, and its public half is in the repository and in at least one place outside GitHub | the owner confirms | **no** |
-| 8 | The documentation lists what is still classical | review | mostly; step 3a is open |
+| 8 | The documentation lists what is still classical | review | yes, since step 3a |
 | 9 | No text claims more than this | read every result of `grep -ri quantum` | yes, since #7 |
 
 ### Wording
