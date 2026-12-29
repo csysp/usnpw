@@ -36,6 +36,7 @@ Progress: [███░░░░░░░] 33%
 - [Phase 5]: A helper process holds the clipboard, so it clears even if the app is killed
 - [Phase 3]: Agents never receive a secret, with no opt-out (owner decision)
 - [Phase 2]: Python stays as the reference until the Rust CLI replaces it
+- [Phase 6]: No Apple or Windows certificates; GPG signature and checksums instead (owner decision)
 
 ### Pending Todos
 
@@ -43,7 +44,7 @@ None yet.
 
 ### Blockers/Concerns
 
-- [Phase 6]: macOS notarization and Windows signing need paid certificates
+None yet.
 
 ## Session Continuity
 

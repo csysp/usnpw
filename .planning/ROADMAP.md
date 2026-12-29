@@ -97,7 +97,7 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. A tag produces installable CLI and GUI packages for every listed system
   2. A user can verify a download against a key fingerprint obtained elsewhere
-  3. macOS and Windows open the app without a security block (needs paid signing certificates)
+  3. The setup page explains the warning that Windows and macOS show on first open, and how to get past it (no paid certificates: owner decision 2026-12-29)
 **Plans**: 1 plan
 
 Plans:
